@@ -1,0 +1,110 @@
+<!--components/yolo-detector/index.wxml-->
+<view class="yolo-detector">
+  <!-- 图像显示区域 -->
+  <view class="image-container">
+    <image 
+      wx:if="{{imagePath}}"
+      src="{{imagePath}}" 
+      class="source-image"
+      mode="aspectFit"
+    />
+    
+    <!-- 检测覆盖层 -->
+    <canvas 
+      canvas-id="detection-canvas"
+      id="detection-canvas"
+      class="detection-overlay"
+      style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"
+      wx:if="{{overlayVisible}}"
+    ></canvas>
+    
+    <!-- 检测进度 -->
+    <view class="detection-progress" wx:if="{{detecting}}">
+      <view class="progress-bar">
+        <view 
+          class="progress-fill" 
+          style="width: {{detectProgress}}%"
+        ></view>
+      </view>
+      <text class="progress-text">AI识别中... {{detectProgress}}%</text>
+    </view>
+  </view>
+  
+  <!-- 控制按钮 -->
+  <view class="controls">
+    <button 
+      class="control-btn" 
+      bindtap="startDetection"
+      disabled="{{detecting || !imagePath}}"
+    >
+      {{detecting ? '识别中...' : '开始识别'}}
+    </button>
+    
+    <button 
+      class="control-btn secondary" 
+      bindtap="toggleOverlay"
+    >
+      {{overlayVisible ? '隐藏标记' : '显示标记'}}
+    </button>
+    
+    <button 
+      class="control-btn secondary" 
+      bindtap="exportResults"
+      disabled="{{!detections.length}}"
+    >
+      导出结果
+    </button>
+  </view>
+  
+  <!-- 统计信息 -->
+  <view class="stats-panel" wx:if="{{stats.totalStones > 0}}">
+    <view class="stats-title">检测统计</view>
+    
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-label">黑子</text>
+        <text class="stat-value">{{stats.blackStones}}</text>
+      </view>
+      
+      <view class="stat-item">
+        <text class="stat-label">白子</text>
+        <text class="stat-value">{{stats.whiteStones}}</text>
+      </view>
+      
+      <view class="stat-item">
+        <text class="stat-label">总计</text>
+        <text class="stat-value">{{stats.totalStones}}</text>
+      </view>
+      
+      <view class="stat-item">
+        <text class="stat-label">置信度</text>
+        <text class="stat-value">{{stats.confidenceText}}</text>
+      </view>
+    </view>
+    
+    <view class="processing-time">
+      处理时间: {{stats.processingTime}}ms
+    </view>
+  </view>
+  
+  <!-- 检测详情 -->
+  <view class="detection-details" wx:if="{{detections.length > 0}}">
+    <view class="details-title">检测详情</view>
+    
+    <scroll-view class="details-list" scroll-y>
+      <view 
+        class="detection-item" 
+        wx:for="{{detections}}" 
+        wx:key="index"
+        data-index="{{index}}"
+        bindtap="onDetectionTap"
+      >
+        <view class="detection-class">{{item.class}}</view>
+        <view class="detection-confidence">{{item.confidenceText}}</view>
+        <view class="detection-position">
+          {{item.centerText}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

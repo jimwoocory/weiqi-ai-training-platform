@@ -1,0 +1,174 @@
+<!-- pages/evaluation-detail/index.wxml -->
+<view class="detail-container">
+  <!-- 头部信息 -->
+  <view class="header-section">
+    <view class="evaluation-info">
+      <text class="evaluation-title">{{evaluation.title || '棋局分析'}}</text>
+      <text class="evaluation-date">{{evaluation.createdAt}}</text>
+    </view>
+    
+    <view class="score-display">
+      <view class="score-circle score-{{scoreLevel}}">
+        <text class="score-number">{{evaluation.score}}</text>
+        <text class="score-unit">分</text>
+      </view>
+      <text class="level-text">{{evaluation.level}}</text>
+    </view>
+  </view>
+
+  <!-- 棋盘展示 -->
+  <view class="board-section">
+    <view class="section-header">
+      <text class="section-title">棋盘复盘</text>
+      <view class="board-controls">
+        <button class="control-btn" bindtap="toggleAnalysisMode">
+          {{showAnalysis ? '隐藏分析' : '显示分析'}}
+        </button>
+        <button class="control-btn" bindtap="resetBoard">重置</button>
+      </view>
+    </view>
+    
+    <view class="board-container">
+      <go-board 
+        board-data="{{evaluation.boardData}}"
+        analysis-data="{{showAnalysis ? evaluation.analysisResult : null}}"
+        interactive="{{true}}"
+        bind:moveselect="onMoveSelect"
+      ></go-board>
+    </view>
+    
+    <!-- 棋盘操作栏 -->
+    <view class="board-toolbar">
+      <button class="toolbar-btn" bindtap="previousMove" disabled="{{currentMove <= 0}}">
+        <text class="icon">◀️</text>
+        <text>上一手</text>
+      </button>
+      <button class="toolbar-btn" bindtap="nextMove" disabled="{{currentMove >= totalMoves}}">
+        <text class="icon">▶️</text>
+        <text>下一手</text>
+      </button>
+      <button class="toolbar-btn" bindtap="autoPlay">
+        <text class="btn-icon">{{isAutoPlaying ? '⏸️' : '▶️'}}</text>
+        <text>{{isAutoPlaying ? '暂停' : '自动'}}</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 分析结果 -->
+  <view class="analysis-section">
+    <view class="section-header">
+      <text class="section-title">AI分析结果</text>
+      <view class="analysis-stats">
+        <text class="stat-item">胜率: {{evaluation.analysisResult.winRate}}%</text>
+        <text class="stat-item">目数: {{evaluation.analysisResult.territory}}</text>
+      </view>
+    </view>
+
+    <!-- 关键失误 -->
+    <view class="mistakes-card" wx:if="{{evaluation.analysisResult.mistakes.length > 0}}">
+      <view class="card-header">
+        <text class="icon">❌</text>
+        <text class="card-title">关键失误 ({{evaluation.analysisResult.mistakes.length}}处)</text>
+      </view>
+      
+      <scroll-view class="mistakes-list" scroll-x="true">
+        <view class="mistake-item" wx:for="{{evaluation.analysisResult.mistakes}}" wx:key="id"
+              bindtap="jumpToMove" data-move="{{item.moveNumber}}">
+          <view class="mistake-header">
+            <text class="mistake-move">第{{item.moveNumber}}手</text>
+            <text class="mistake-severity severity-{{item.severity}}">{{item.severityText}}</text>
+          </view>
+          <text class="mistake-desc">{{item.description}}</text>
+          <text class="mistake-suggestion">建议: {{item.suggestion}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 优秀表现 -->
+    <view class="strengths-card" wx:if="{{evaluation.analysisResult.strengths.length > 0}}">
+      <view class="card-header">
+        <text class="icon">💪</text>
+        <text class="card-title">优秀表现 ({{evaluation.analysisResult.strengths.length}}处)</text>
+      </view>
+      
+      <view class="strengths-list">
+        <view class="strength-item" wx:for="{{evaluation.analysisResult.strengths}}" wx:key="id">
+          <view class="strength-header">
+            <text class="strength-move">第{{item.moveNumber}}手</text>
+            <text class="strength-type">{{item.typeText}}</text>
+          </view>
+          <text class="strength-desc">{{item.description}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 改进建议 -->
+    <view class="suggestions-card">
+      <view class="card-header">
+        <text class="icon">💡</text>
+        <text class="card-title">改进建议</text>
+      </view>
+      
+      <view class="suggestions-list">
+        <view class="suggestion-item" wx:for="{{evaluation.analysisResult.suggestions}}" wx:key="id">
+          <view class="suggestion-header">
+            <text class="suggestion-icon">💡</text>
+            <text class="suggestion-category">{{item.categoryText}}</text>
+          </view>
+          <text class="suggestion-content">{{item.content}}</text>
+          <view class="suggestion-actions" wx:if="{{item.actions}}">
+            <button class="action-btn" wx:for="{{item.actions}}" wx:key="*this" 
+                    wx:for-item="action" bindtap="handleSuggestionAction" 
+                    data-action="{{action}}">{{action.text}}</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 学习资源推荐 -->
+  <view class="resources-section" wx:if="{{recommendedResources.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">推荐学习资源</text>
+    </view>
+    
+    <scroll-view class="resources-list" scroll-x="true">
+      <view class="resource-item" wx:for="{{recommendedResources}}" wx:key="id"
+            bindtap="openResource" data-resource="{{item}}">
+        <image class="resource-cover" src="{{item.coverUrl}}" mode="aspectFill"></image>
+        <view class="resource-info">
+          <text class="resource-title">{{item.title}}</text>
+          <text class="resource-desc">{{item.description}}</text>
+          <view class="resource-meta">
+            <text class="resource-type">{{item.typeText}}</text>
+            <text class="resource-difficulty">{{item.difficultyText}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions">
+    <button class="action-btn secondary" bindtap="shareEvaluation">
+      <text class="icon">📤</text>
+      <text>分享</text>
+    </button>
+    <button class="action-btn secondary" bindtap="exportSGF">
+      <text class="icon">📤</text>
+      <text>导出SGF</text>
+    </button>
+    <button class="action-btn primary" bindtap="startNewAnalysis">
+      <text class="icon">📷</text>
+      <text>再次分析</text>
+    </button>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-overlay" wx:if="{{loading}}">
+  <view class="loading-content">
+    <image class="loading-icon" src="/images/loading.gif"></image>
+    <text class="loading-text">加载中...</text>
+  </view>
+</view>

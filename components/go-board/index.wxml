@@ -1,0 +1,97 @@
+<!-- 围棋棋盘组件 -->
+<view class="board-container" bindtap="onBoardTap">
+  <!-- 坐标标签 -->
+  <view class="coordinates" wx:if="{{showCoordinates}}">
+    <!-- 顶部坐标 -->
+    <view class="coord-top">
+      <view class="coord-label" 
+            wx:for="{{boardSize}}" 
+            wx:key="index"
+            style="width: {{cellSize}}px;">
+        {{getCoordinateLabel(index, false)}}
+      </view>
+    </view>
+    
+    <!-- 左侧坐标 -->
+    <view class="coord-left">
+      <view class="coord-label" 
+            wx:for="{{boardSize}}" 
+            wx:key="index"
+            style="height: {{cellSize}}px;">
+        {{getCoordinateLabel(index, true)}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 棋盘网格 -->
+  <view class="board-grid" style="{{getGridLineStyle()}}">
+    <!-- 网格线 -->
+    <view class="grid-lines">
+      <!-- 水平线 -->
+      <view class="grid-line horizontal" 
+            wx:for="{{boardSize}}" 
+            wx:key="h-{{index}}"
+            style="top: {{index * cellSize}}px; width: {{(boardSize - 1) * cellSize}}px;">
+      </view>
+      
+      <!-- 垂直线 -->
+      <view class="grid-line vertical" 
+            wx:for="{{boardSize}}" 
+            wx:key="v-{{index}}"
+            style="left: {{index * cellSize}}px; height: {{(boardSize - 1) * cellSize}}px;">
+      </view>
+    </view>
+
+    <!-- 星位 -->
+    <view class="star-points">
+      <view class="star-point" 
+            wx:for="{{getStarPoints()}}" 
+            wx:key="star-{{item.x}}-{{item.y}}"
+            style="{{getStarPointStyle(item.x, item.y)}}">
+      </view>
+    </view>
+
+    <!-- 棋子 -->
+    <view class="stones">
+      <block wx:for="{{boardData}}" wx:for-item="row" wx:key="row-{{index}}">
+        <block wx:for="{{row}}" wx:for-item="position" wx:key="pos-{{item.x}}-{{item.y}}">
+          <view class="stone {{position.state}}" 
+                wx:if="{{position.state !== 'empty'}}"
+                style="{{getStoneStyle(position)}}">
+            
+            <!-- 棋子标记 -->
+            <view class="stone-marker" wx:if="{{position.marked}}"></view>
+            
+            <!-- 最后一手标记 -->
+            <view class="last-move-marker" wx:if="{{position.isLastMove && highlightLastMove}}"></view>
+            
+            <!-- 置信度显示 -->
+            <view class="confidence-label" wx:if="{{position.confidence}}">
+              {{position.confidenceText}}
+            </view>
+          </view>
+        </block>
+      </block>
+    </view>
+
+    <!-- 选中位置指示器 -->
+    <view class="selection-indicator" 
+          wx:if="{{selectedPosition && interactive}}"
+          style="{{getStoneStyle(selectedPosition)}}">
+    </view>
+
+    <!-- 交互点击区域 -->
+    <view class="interaction-areas" wx:if="{{interactive}}">
+      <block wx:for="{{boardData}}" wx:for-item="row" wx:key="int-row-{{index}}">
+        <block wx:for="{{row}}" wx:for-item="position" wx:key="int-pos-{{item.x}}-{{item.y}}">
+          <view class="interaction-point" 
+                data-x="{{position.x}}" 
+                data-y="{{position.y}}"
+                style="{{getStoneStyle(position)}}"
+                bindtap="onPositionTap">
+          </view>
+        </block>
+      </block>
+    </view>
+  </view>
+</view>

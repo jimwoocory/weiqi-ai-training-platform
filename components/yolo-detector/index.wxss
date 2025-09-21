@@ -1,0 +1,215 @@
+/* components/yolo-detector/index.wxss */
+.yolo-detector {
+  width: 100%;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+}
+
+/* 图像容器 */
+.image-container {
+  position: relative;
+  width: 100%;
+  margin-bottom: 30rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.source-image {
+  width: 100%;
+  height: 400rpx;
+  display: block;
+}
+
+.detection-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* 检测进度 */
+.detection-progress {
+  position: absolute;
+  bottom: 20rpx;
+  left: 20rpx;
+  right: 20rpx;
+  background-color: rgba(0, 0, 0, 0.8);
+  border-radius: 20rpx;
+  padding: 15rpx 20rpx;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8rpx;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 4rpx;
+  overflow: hidden;
+  margin-bottom: 10rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50, #8BC34A);
+  border-radius: 4rpx;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  color: white;
+  font-size: 24rpx;
+  text-align: center;
+  display: block;
+}
+
+/* 控制按钮 */
+.controls {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.control-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.control-btn.secondary {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.control-btn:disabled {
+  background: #e0e0e0;
+  color: #999;
+}
+
+/* 统计面板 */
+.stats-panel {
+  background-color: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.stats-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.processing-time {
+  text-align: center;
+  font-size: 24rpx;
+  color: #999;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #eee;
+}
+
+/* 检测详情 */
+.detection-details {
+  background-color: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.details-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.details-list {
+  max-height: 400rpx;
+}
+
+.detection-item {
+  display: flex;
+  align-items: center;
+  padding: 15rpx 20rpx;
+  margin-bottom: 10rpx;
+  background-color: #f8f9fa;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #667eea;
+}
+
+.detection-class {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.detection-confidence {
+  font-size: 24rpx;
+  color: #4CAF50;
+  margin-right: 20rpx;
+}
+
+.detection-position {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .controls {
+    flex-direction: column;
+  }
+  
+  .detection-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .detection-confidence,
+  .detection-position {
+    margin-right: 0;
+    margin-top: 5rpx;
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/home/index",
+    "pages/camera-analysis/index",
+    "pages/level-assessment/index",
+    "pages/evaluation-history/index",
+    "pages/evaluation-detail/index",
+    "pages/profile/index",
+    "pages/settings/index",
+    "pages/yolo-test/index",
+    "pages/cos-yolo-demo/index",
+    "pages/camera-analysis-enhanced/index",
+    "pages/practice/index",
+    "pages/practice-questions/index",
+    "pages/practice-result/index",
+    "pages/cos-storage-demo/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#2E8B57",
+    "navigationBarTitleText": "棋迹成长中心",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#2E8B57",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/camera-analysis/index",
+        "text": "拍照分析"
+      },
+      {
+        "pagePath": "pages/level-assessment/index",
+        "text": "水平评测"
+      },
+      {
+        "pagePath": "pages/practice/index",
+        "text": "练习"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+
+  "requiredBackgroundModes": ["audio"],
+  "networkTimeout": {
+    "request": 10000,
+    "downloadFile": 10000
+  },
+  "debug": false
+}

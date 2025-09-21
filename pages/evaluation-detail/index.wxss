@@ -1,0 +1,555 @@
+/* pages/evaluation-detail/index.wxss */
+
+.detail-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+
+/* 头部信息 */
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  background: #fff;
+  margin-bottom: 20rpx;
+}
+
+.evaluation-info {
+  flex: 1;
+}
+
+.evaluation-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.evaluation-date {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.score-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.score-circle {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12rpx;
+  position: relative;
+}
+
+.score-circle.score-high {
+  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+}
+
+.score-circle.score-medium {
+  background: linear-gradient(135deg, #faad14 0%, #d48806 100%);
+}
+
+.score-circle.score-low {
+  background: linear-gradient(135deg, #ff4d4f 0%, #cf1322 100%);
+}
+
+.score-number {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1;
+}
+
+.score-unit {
+  font-size: 20rpx;
+  color: #fff;
+  opacity: 0.9;
+}
+
+.level-text {
+  font-size: 24rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+/* 棋盘区域 */
+.board-section {
+  background: #fff;
+  margin-bottom: 20rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.board-controls {
+  display: flex;
+  gap: 16rpx;
+}
+
+.control-btn {
+  padding: 12rpx 20rpx;
+  background: #f8f9fa;
+  border: 1rpx solid #e9ecef;
+  border-radius: 6rpx;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.control-btn::after {
+  border: none;
+}
+
+.board-container {
+  padding: 30rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.board-toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 30rpx;
+  padding: 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.toolbar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  background: #f8f9fa;
+  border: 1rpx solid #e9ecef;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  color: #666;
+  min-width: 120rpx;
+}
+
+.toolbar-btn:disabled {
+  opacity: 0.5;
+}
+
+.toolbar-btn::after {
+  border: none;
+}
+
+.btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+/* 分析结果区域 */
+.analysis-section {
+  background: #fff;
+  margin-bottom: 20rpx;
+}
+
+.analysis-stats {
+  display: flex;
+  gap: 20rpx;
+}
+
+.stat-item {
+  font-size: 24rpx;
+  color: #666;
+  padding: 8rpx 16rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+/* 卡片样式 */
+.mistakes-card,
+.strengths-card,
+.suggestions-card {
+  margin: 20rpx 30rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 30rpx;
+  background: #f8f9fa;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.card-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.card-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+/* 失误列表 */
+.mistakes-list {
+  white-space: nowrap;
+  padding: 20rpx 0;
+}
+
+.mistake-item {
+  display: inline-block;
+  width: 300rpx;
+  margin: 0 20rpx;
+  padding: 20rpx;
+  background: #fff5f5;
+  border: 1rpx solid #ffccc7;
+  border-radius: 8rpx;
+  vertical-align: top;
+  white-space: normal;
+}
+
+.mistake-item:first-child {
+  margin-left: 30rpx;
+}
+
+.mistake-item:last-child {
+  margin-right: 30rpx;
+}
+
+.mistake-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.mistake-move {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.mistake-severity {
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 8rpx;
+  color: #fff;
+}
+
+.severity-critical {
+  background: #ff4d4f;
+}
+
+.severity-major {
+  background: #faad14;
+}
+
+.severity-minor {
+  background: #52c41a;
+}
+
+.mistake-desc,
+.mistake-suggestion {
+  font-size: 22rpx;
+  color: #666;
+  line-height: 1.4;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.mistake-suggestion {
+  color: #1890ff;
+}
+
+/* 优势列表 */
+.strengths-list {
+  padding: 20rpx 30rpx;
+}
+
+.strength-item {
+  padding: 20rpx;
+  background: #f6ffed;
+  border: 1rpx solid #b7eb8f;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.strength-item:last-child {
+  margin-bottom: 0;
+}
+
+.strength-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.strength-move {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.strength-type {
+  font-size: 20rpx;
+  color: #52c41a;
+  background: rgba(82, 196, 26, 0.1);
+  padding: 4rpx 8rpx;
+  border-radius: 8rpx;
+}
+
+.strength-desc {
+  font-size: 22rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* 建议列表 */
+.suggestions-list {
+  padding: 20rpx 30rpx;
+}
+
+.suggestion-item {
+  padding: 20rpx;
+  background: #f0f9ff;
+  border: 1rpx solid #91d5ff;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.suggestion-item:last-child {
+  margin-bottom: 0;
+}
+
+.suggestion-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.suggestion-icon {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 8rpx;
+}
+
+.suggestion-category {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #1890ff;
+}
+
+.suggestion-content {
+  font-size: 22rpx;
+  color: #666;
+  line-height: 1.4;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.action-btn {
+  padding: 8rpx 16rpx;
+  background: #1890ff;
+  color: #fff;
+  border-radius: 6rpx;
+  font-size: 20rpx;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+/* 学习资源区域 */
+.resources-section {
+  background: #fff;
+  margin-bottom: 20rpx;
+}
+
+.resources-list {
+  white-space: nowrap;
+  padding: 20rpx 0;
+}
+
+.resource-item {
+  display: inline-block;
+  width: 280rpx;
+  margin: 0 15rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.resource-item:first-child {
+  margin-left: 30rpx;
+}
+
+.resource-item:last-child {
+  margin-right: 30rpx;
+}
+
+.resource-cover {
+  width: 100%;
+  height: 160rpx;
+  background: #f5f5f5;
+}
+
+.resource-info {
+  padding: 20rpx;
+}
+
+.resource-title {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8rpx;
+  display: block;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.resource-desc {
+  font-size: 20rpx;
+  color: #999;
+  line-height: 1.3;
+  margin-bottom: 12rpx;
+  display: block;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.resource-meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.resource-type,
+.resource-difficulty {
+  font-size: 18rpx;
+  color: #666;
+  background: #f8f9fa;
+  padding: 4rpx 8rpx;
+  border-radius: 6rpx;
+}
+
+/* 底部操作栏 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 30rpx;
+  background: #fff;
+  border-top: 1rpx solid #e9ecef;
+  box-shadow: 0 -2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.bottom-actions .action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.bottom-actions .action-btn::after {
+  border: none;
+}
+
+.bottom-actions .action-btn.secondary {
+  background: #f8f9fa;
+  color: #666;
+  border: 1rpx solid #e9ecef;
+}
+
+.bottom-actions .action-btn.primary {
+  background: #2E8B57;
+  color: #fff;
+}
+
+.bottom-actions .btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+/* 加载状态 */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.loading-icon {
+  width: 80rpx;
+  height: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 分享canvas（隐藏） */
+#share-canvas {
+  position: fixed;
+  top: -9999rpx;
+  left: -9999rpx;
+  width: 750rpx;
+  height: 1000rpx;
+}

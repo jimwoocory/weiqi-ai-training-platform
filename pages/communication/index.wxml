@@ -1,0 +1,249 @@
+<!-- pages/communication/index.wxml -->
+<view class="communication-container">
+  <!-- 顶部导航 -->
+  <view class="nav-header">
+    <view class="nav-title">师生沟通</view>
+    <view class="nav-actions">
+      <view class="action-btn" bindtap="showContactList">
+        <text class="icon">📞</text>
+      </view>
+      <view class="action-btn" bindtap="createGroup">
+        <text class="icon">👥</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 会话列表 -->
+  <view class="conversation-list" wx:if="{{currentView === 'list'}}">
+    <!-- 搜索框 -->
+    <view class="search-section">
+      <view class="search-box">
+        <text class="icon">🔍</text>
+        <input 
+          class="search-input" 
+          placeholder="搜索联系人或消息"
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+        />
+      </view>
+    </view>
+
+    <!-- 快捷功能 -->
+    <view class="quick-functions">
+      <view class="function-item" bindtap="goToNotifications">
+        <text class="icon">🔔</text>
+        <text class="function-text">系统通知</text>
+        <view class="function-badge" wx:if="{{systemNotificationCount > 0}}">{{systemNotificationCount}}</view>
+      </view>
+      <view class="function-item" bindtap="goToAnnouncements">
+        <text class="icon">📢</text>
+        <text class="function-text">班级公告</text>
+        <view class="function-badge" wx:if="{{announcementCount > 0}}">{{announcementCount}}</view>
+      </view>
+    </view>
+
+    <!-- 会话列表 -->
+    <view class="chat-list">
+      <view 
+        class="chat-item" 
+        wx:for="{{conversationList}}" 
+        wx:key="id"
+        bindtap="enterChat"
+        data-conversation="{{item}}"
+      >
+        <view class="chat-avatar">
+          <image class="avatar-image" src="{{item.avatar}}" mode="aspectFill"></image>
+          <view class="online-status" wx:if="{{item.isOnline}}"></view>
+        </view>
+        <view class="chat-content">
+          <view class="chat-header">
+            <text class="chat-name">{{item.name}}</text>
+            <text class="chat-time">{{item.lastMessageTime}}</text>
+          </view>
+          <view class="chat-preview">
+            <text class="last-message">{{item.lastMessage}}</text>
+            <view class="unread-count" wx:if="{{item.unreadCount > 0}}">{{item.unreadCount}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{conversationList.length === 0}}">
+      <text class="icon">💬</text>
+      <text class="empty-text">暂无会话记录</text>
+      <button class="btn btn-primary" bindtap="showContactList">开始聊天</button>
+    </view>
+  </view>
+
+  <!-- 聊天界面 -->
+  <view class="chat-interface" wx:if="{{currentView === 'chat'}}">
+    <!-- 聊天头部 -->
+    <view class="chat-header">
+      <view class="header-left" bindtap="backToList">
+        <text class="icon">◀️</text>
+        <image class="contact-avatar" src="{{currentContact.avatar}}" mode="aspectFill"></image>
+        <view class="contact-info">
+          <text class="contact-name">{{currentContact.name}}</text>
+          <text class="contact-status">{{currentContact.role}} · {{currentContact.isOnline ? '在线' : '离线'}}</text>
+        </view>
+      </view>
+      <view class="header-right">
+        <view class="header-btn" bindtap="showChatMenu">
+          <text class="icon">☰</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 消息列表 -->
+    <scroll-view 
+      class="message-list" 
+      scroll-y="true"
+      scroll-top="{{scrollTop}}"
+      scroll-into-view="{{scrollIntoView}}"
+      bindscrolltoupper="loadMoreMessages"
+    >
+      <view class="message-item" wx:for="{{messageList}}" wx:key="id" id="msg-{{item.id}}">
+        <!-- 时间分割线 -->
+        <view class="time-divider" wx:if="{{item.showTime}}">
+          <text class="time-text">{{item.timeText}}</text>
+        </view>
+
+        <!-- 系统消息 -->
+        <view class="system-message" wx:if="{{item.type === 'system'}}">
+          <text class="system-text">{{item.content}}</text>
+        </view>
+
+        <!-- 普通消息 -->
+        <view class="message-wrapper {{item.isSelf ? 'self' : 'other'}}" wx:else>
+          <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" wx:if="{{!item.isSelf}}"></image>
+          <view class="message-content">
+            <!-- 文本消息 -->
+            <view class="text-message" wx:if="{{item.type === 'text'}}">
+              <text class="message-text">{{item.content}}</text>
+            </view>
+            
+            <!-- 图片消息 -->
+            <view class="image-message" wx:elif="{{item.type === 'image'}}" bindtap="previewImage" data-url="{{item.imageUrl}}">
+              <image class="message-image" src="{{item.imageUrl}}" mode="aspectFill"></image>
+            </view>
+            
+            <!-- 语音消息 -->
+            <view class="voice-message" wx:elif="{{item.type === 'voice'}}" bindtap="playVoice" data-voice="{{item}}">
+              <text class="voice-icon">{{item.isPlaying ? '🎵' : '🎤'}}</text>
+              <text class="voice-duration">{{item.duration}}''</text>
+            </view>
+            
+            <!-- 作业消息 -->
+            <view class="homework-message" wx:elif="{{item.type === 'homework'}}" bindtap="viewHomework" data-homework="{{item.homework}}">
+              <view class="homework-header">
+                <text class="homework-icon">📝</text>
+                <text class="homework-title">{{item.homework.title}}</text>
+              </view>
+              <text class="homework-desc">{{item.homework.description}}</text>
+              <view class="homework-info">
+                <text class="homework-deadline">截止时间：{{item.homework.deadline}}</text>
+              </view>
+            </view>
+          </view>
+          <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" wx:if="{{item.isSelf}}"></image>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 输入区域 -->
+    <view class="input-section">
+      <view class="input-toolbar">
+        <view class="toolbar-btn" bindtap="toggleVoiceInput">
+          <text class="toolbar-icon">{{isVoiceMode ? '⌨️' : '🎤'}}</text>
+        </view>
+        <view class="input-container">
+          <!-- 文本输入 -->
+          <input 
+            wx:if="{{!isVoiceMode}}"
+            class="text-input"
+            placeholder="输入消息..."
+            value="{{inputText}}"
+            bindinput="onInputChange"
+            bindconfirm="sendTextMessage"
+            confirm-type="send"
+            cursor-spacing="20"
+          />
+          <!-- 语音输入 -->
+          <view 
+            wx:else
+            class="voice-input {{isRecording ? 'recording' : ''}}"
+            bindtouchstart="startRecord"
+            bindtouchend="stopRecord"
+            bindtouchcancel="cancelRecord"
+          >
+            <text class="voice-text">{{isRecording ? '松开发送' : '按住说话'}}</text>
+          </view>
+        </view>
+        <view class="toolbar-btn" bindtap="showMoreOptions">
+          <text class="icon">➕</text>
+        </view>
+        <button 
+          class="send-btn {{inputText.length > 0 ? 'active' : ''}}" 
+          bindtap="sendTextMessage"
+          wx:if="{{!isVoiceMode && inputText.length > 0}}"
+        >
+          发送
+        </button>
+      </view>
+
+      <!-- 扩展功能面板 -->
+      <view class="extension-panel" wx:if="{{showExtensions}}">
+        <view class="extension-grid">
+          <view class="extension-item" bindtap="chooseImage">
+            <text class="icon">📷</text>
+            <text class="extension-text">拍照</text>
+          </view>
+          <view class="extension-item" bindtap="chooseFromAlbum">
+            <text class="icon">🖼️</text>
+            <text class="extension-text">相册</text>
+          </view>
+          <view class="extension-item" bindtap="sendHomework">
+            <text class="extension-icon">📝</text>
+            <text class="extension-text">作业</text>
+          </view>
+          <view class="extension-item" bindtap="sendAnalysis">
+            <text class="icon">📊</text>
+            <text class="extension-text">分析</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系人列表弹窗 -->
+  <view class="contact-modal" wx:if="{{showContactModal}}">
+    <view class="modal-mask" bindtap="hideContactModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">选择联系人</text>
+        <view class="modal-close" bindtap="hideContactModal">
+          <text class="icon">❌</text>
+        </view>
+      </view>
+      <view class="contact-list">
+        <view 
+          class="contact-item" 
+          wx:for="{{contactList}}" 
+          wx:key="id"
+          bindtap="selectContact"
+          data-contact="{{item}}"
+        >
+          <image class="contact-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+          <view class="contact-info">
+            <text class="contact-name">{{item.name}}</text>
+            <text class="contact-role">{{item.roleText}}</text>
+          </view>
+          <view class="contact-status">
+            <text class="status-text">{{item.isOnline ? '在线' : '离线'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,310 @@
+<!-- COS + YOLO 集成演示页面 -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">🚀 COS + YOLO 集成演示</text>
+    <text class="subtitle">图片上传 + AI检测一体化</text>
+  </view>
+
+  <!-- 视图模式切换 -->
+  <view class="view-tabs">
+    <view 
+      class="tab-item {{viewMode === 'result' ? 'active' : ''}}"
+      data-mode="result"
+      bindtap="switchViewMode"
+    >
+      📊 检测结果
+    </view>
+    <view 
+      class="tab-item {{viewMode === 'history' ? 'active' : ''}}"
+      data-mode="history"
+      bindtap="switchViewMode"
+    >
+      📋 历史记录
+    </view>
+    <view 
+      class="tab-item {{viewMode === 'stats' ? 'active' : ''}}"
+      data-mode="stats"
+      bindtap="switchViewMode"
+    >
+      📈 统计信息
+    </view>
+  </view>
+
+  <!-- 图片选择区域 -->
+  <view class="card" wx:if="{{viewMode === 'result'}}">
+    <view class="card-header">
+      <text class="card-title">📷 选择图片</text>
+    </view>
+    
+    <view class="image-actions">
+      <button 
+        class="action-btn camera-btn" 
+        bindtap="takePhoto"
+        disabled="{{isProcessing}}"
+      >
+        📸 拍照检测
+      </button>
+      <button 
+        class="action-btn album-btn" 
+        bindtap="chooseFromAlbum"
+        disabled="{{isProcessing}}"
+      >
+        🖼️ 相册选择
+      </button>
+    </view>
+  </view>
+
+  <!-- 处理进度 -->
+  <view class="card" wx:if="{{isProcessing}}">
+    <view class="card-header">
+      <text class="card-title">⚡ 处理进度</text>
+    </view>
+    
+    <view class="progress-container">
+      <view class="progress-step {{currentStep === 'uploading' ? 'active' : currentStep === 'detecting' || currentStep === 'completed' ? 'completed' : ''}}">
+        <view class="step-icon">📤</view>
+        <text class="step-text">上传到COS</text>
+      </view>
+      
+      <view class="progress-line {{currentStep === 'detecting' || currentStep === 'completed' ? 'completed' : ''}}"></view>
+      
+      <view class="progress-step {{currentStep === 'detecting' ? 'active' : currentStep === 'completed' ? 'completed' : ''}}">
+        <view class="step-icon">🤖</view>
+        <text class="step-text">YOLO检测</text>
+      </view>
+      
+      <view class="progress-line {{currentStep === 'completed' ? 'completed' : ''}}"></view>
+      
+      <view class="progress-step {{currentStep === 'completed' ? 'completed' : ''}}">
+        <view class="step-icon">✅</view>
+        <text class="step-text">完成</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 错误信息 -->
+  <view class="card error-card" wx:if="{{errorMessage}}">
+    <view class="error-content">
+      <text class="error-icon">❌</text>
+      <text class="error-text">{{errorMessage}}</text>
+    </view>
+    <button class="retry-btn" bindtap="reprocess">重试</button>
+  </view>
+
+  <!-- 检测结果视图 -->
+  <view wx:if="{{viewMode === 'result' && processResult}}">
+    <!-- 图片展示 -->
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">🖼️ 处理结果</text>
+        <button class="share-btn" size="mini" open-type="share">分享</button>
+      </view>
+      
+      <view class="image-gallery">
+        <view class="gallery-item">
+          <image 
+            class="result-image" 
+            src="{{processResult.urls.original}}" 
+            mode="aspectFit"
+            data-url="{{processResult.urls.original}}"
+            data-type="result"
+            bindtap="previewImage"
+          />
+          <text class="image-label">原图</text>
+          <button 
+            class="copy-btn" 
+            size="mini"
+            data-url="{{processResult.urls.original}}"
+            bindtap="copyUrl"
+          >
+            复制链接
+          </button>
+        </view>
+        
+        <view class="gallery-item">
+          <image 
+            class="result-image" 
+            src="{{processResult.urls.thumbnail}}" 
+            mode="aspectFit"
+            data-url="{{processResult.urls.thumbnail}}"
+            bindtap="previewImage"
+          />
+          <text class="image-label">缩略图</text>
+        </view>
+        
+        <view class="gallery-item">
+          <image 
+            class="result-image" 
+            src="{{processResult.urls.watermark}}" 
+            mode="aspectFit"
+            data-url="{{processResult.urls.watermark}}"
+            bindtap="previewImage"
+          />
+          <text class="image-label">水印图</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 检测信息 -->
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">🔍 检测信息</text>
+      </view>
+      
+      <view class="detection-info">
+        <view class="info-row">
+          <text class="label">检测状态:</text>
+          <text class="value {{processResult.detectionResult.success ? 'success' : 'error'}}">
+            {{processResult.detectionResult.success ? '✅ 成功' : '❌ 失败'}}
+          </text>
+        </view>
+        
+        <view class="info-row" wx:if="{{processResult.detectionResult.success}}">
+          <text class="label">检测对象:</text>
+          <text class="value">{{processResult.detectionResult.detections.length}}个</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="label">处理时间:</text>
+          <text class="value">{{processResult.processingInfo.totalTime}}ms</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="label">上传时间:</text>
+          <text class="value">{{processResult.processingInfo.uploadTime}}ms</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="label">检测时间:</text>
+          <text class="value">{{processResult.processingInfo.detectionTime}}ms</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="label">文件大小:</text>
+          <text class="value">{{processResult.uploadResult.size || 0}} bytes</text>
+        </view>
+      </view>
+      
+      <!-- 检测对象列表 -->
+      <view class="detections-list" wx:if="{{processResult.detectionResult.success && processResult.detectionResult.detections.length > 0}}">
+        <text class="section-title">检测对象:</text>
+        <view 
+          class="detection-item" 
+          wx:for="{{processResult.detectionResult.detections}}" 
+          wx:key="index"
+        >
+          <view class="detection-header">
+            <text class="class-name">{{item.class}}</text>
+            <text class="confidence">{{item.confidenceText}}</text>
+          </view>
+          <text class="bbox-text">
+            位置: {{item.bboxText}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录视图 -->
+  <view wx:if="{{viewMode === 'history'}}">
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">📋 历史记录 ({{history.length}})</text>
+        <button 
+          class="clear-btn" 
+          size="mini" 
+          bindtap="clearAllHistory"
+          wx:if="{{history.length > 0}}"
+        >
+          清空
+        </button>
+      </view>
+      
+      <view class="history-list" wx:if="{{history.length > 0}}">
+        <view 
+          class="history-item" 
+          wx:for="{{history}}" 
+          wx:key="index"
+        >
+          <image 
+            class="history-thumbnail" 
+            src="{{item.urls.thumbnail}}" 
+            mode="aspectFill"
+            data-index="{{index}}"
+            bindtap="viewHistoryDetail"
+          />
+          
+          <view class="history-info">
+            <view class="history-header">
+              <text class="timestamp">
+                {{item.timestampText}}
+              </text>
+              <button 
+                class="delete-btn" 
+                size="mini"
+                data-index="{{index}}"
+                bindtap="deleteHistoryItem"
+              >
+                删除
+              </button>
+            </view>
+            
+            <view class="history-details">
+              <text class="detail-item">
+                {{item.detectionResult.success ? item.detectionResult.detections.length + '个对象' : '检测失败'}}
+              </text>
+              <text class="detail-item">
+                {{item.processingInfo.totalTime}}ms
+              </text>
+              <text class="detail-item">
+                {{item.uploadResult.size || 0}} bytes
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="empty-state" wx:else>
+        <text class="empty-text">暂无历史记录</text>
+        <text class="empty-hint">拍照或选择图片开始检测</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息视图 -->
+  <view wx:if="{{viewMode === 'stats' && statistics}}">
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">📈 使用统计</text>
+      </view>
+      
+      <view class="stats-grid">
+        <view class="stat-item">
+          <text class="stat-value">{{statistics.totalProcessed}}</text>
+          <text class="stat-label">总处理数</text>
+        </view>
+        
+        <view class="stat-item">
+          <text class="stat-value">{{statistics.successRateText}}</text>
+          <text class="stat-label">成功率</text>
+        </view>
+        
+        <view class="stat-item">
+          <text class="stat-value">{{statistics.avgProcessingTimeText}}</text>
+          <text class="stat-label">平均耗时</text>
+        </view>
+        
+        <view class="stat-item">
+          <text class="stat-value">{{statistics.avgDetectionCountText}}</text>
+          <text class="stat-label">平均检测数</text>
+        </view>
+      </view>
+      
+      <view class="storage-info">
+        <text class="storage-label">存储使用:</text>
+        <text class="storage-value">{{statistics.totalStorageUsed}} bytes</text>
+      </view>
+    </view>
+  </view>
+</view>

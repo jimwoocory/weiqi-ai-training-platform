@@ -1,0 +1,205 @@
+<!-- pages/level-assessment/index.wxml -->
+<view class="assessment-container">
+  <!-- 顶部导航 -->
+  <view class="nav-header">
+    <view class="nav-title">水平评测</view>
+    <view class="nav-subtitle">AI智能评估，精准定位棋力水平</view>
+  </view>
+
+  <!-- 评测类型选择 -->
+  <view class="assessment-types" wx:if="{{currentStep === 'select'}}">
+    <view class="type-card" wx:for="{{assessmentTypes}}" wx:key="id" bindtap="selectType" data-type="{{item}}">
+      <view class="card-header">
+        <image class="type-icon" src="{{item.icon}}"></image>
+        <view class="type-info">
+          <text class="type-name">{{item.name}}</text>
+          <text class="type-desc">{{item.description}}</text>
+        </view>
+        <view class="type-badge">{{item.duration}}</view>
+      </view>
+      <view class="type-features">
+        <text class="feature-item" wx:for="{{item.features}}" wx:key="*this">{{item}}</text>
+      </view>
+      <view class="type-stats">
+        <view class="stat-item">
+          <text class="stat-label">准确度</text>
+          <text class="stat-value">{{item.accuracy}}%</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-label">已测试</text>
+          <text class="stat-value">{{item.testCount}}人</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评测进行中 -->
+  <view class="assessment-progress" wx:if="{{currentStep === 'testing'}}">
+    <!-- 进度条 -->
+    <view class="progress-section">
+      <view class="progress-header">
+        <text class="progress-title">{{selectedType.name}}</text>
+        <text class="progress-text">{{currentQuestion}}/{{totalQuestions}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{(currentQuestion/totalQuestions)*100}}%"></view>
+      </view>
+      <text class="progress-time">剩余时间: {{remainingTime}}</text>
+    </view>
+
+    <!-- 题目内容 -->
+    <view class="question-section">
+      <view class="question-header">
+        <text class="question-title">第{{currentQuestion}}题</text>
+        <view class="question-difficulty difficulty-{{currentQuestionData.difficulty}}">
+          {{currentQuestionData.difficultyText}}
+        </view>
+      </view>
+      
+      <!-- 棋盘题目 -->
+      <view class="board-question" wx:if="{{currentQuestionData.type === 'board'}}">
+        <image class="board-image" src="{{currentQuestionData.boardImage}}" mode="aspectFit"></image>
+        <text class="question-text">{{currentQuestionData.question}}</text>
+      </view>
+
+      <!-- 选择题 -->
+      <view class="choice-question" wx:if="{{currentQuestionData.type === 'choice'}}">
+        <text class="question-text">{{currentQuestionData.question}}</text>
+        <view class="choice-options">
+          <view 
+            class="choice-item {{selectedAnswer === item.id ? 'selected' : ''}}" 
+            wx:for="{{currentQuestionData.options}}" 
+            wx:key="id"
+            bindtap="selectAnswer"
+            data-answer="{{item.id}}"
+          >
+            <text class="choice-label">{{item.label}}</text>
+            <text class="choice-text">{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 死活题 -->
+      <view class="life-death-question" wx:if="{{currentQuestionData.type === 'lifeDeath'}}">
+        <view class="board-container">
+          <canvas class="go-board" canvas-id="goBoard" bindtouchstart="onBoardTouch"></canvas>
+          <view class="board-overlay">
+            <text class="overlay-text">点击棋盘选择落子位置</text>
+          </view>
+        </view>
+        <text class="question-text">{{currentQuestionData.question}}</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="question-actions">
+      <button class="btn btn-secondary" bindtap="skipQuestion" wx:if="{{allowSkip}}">跳过</button>
+      <button class="btn btn-secondary" bindtap="previousQuestion" wx:if="{{currentQuestion > 1}}">上一题</button>
+      <button 
+        class="btn btn-primary {{selectedAnswer ? 'active' : 'disabled'}}" 
+        bindtap="nextQuestion"
+        disabled="{{!selectedAnswer}}"
+      >
+        {{currentQuestion === totalQuestions ? '完成评测' : '下一题'}}
+      </button>
+    </view>
+
+    <!-- 提示区域 -->
+    <view class="hint-section" wx:if="{{showHint}}">
+      <view class="hint-content">
+        <text class="hint-icon">💡</text>
+        <text class="hint-text">{{currentQuestionData.hint}}</text>
+      </view>
+      <view class="hint-actions">
+        <button class="btn-link" bindtap="hideHint">知道了</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评测结果 -->
+  <view class="assessment-result" wx:if="{{currentStep === 'result'}}">
+    <!-- 结果头部 -->
+    <view class="result-header">
+      <view class="result-score">
+        <text class="score-number">{{assessmentResult.score}}</text>
+        <text class="score-label">分</text>
+      </view>
+      <view class="result-level">
+        <text class="level-text">{{assessmentResult.level}}</text>
+        <text class="level-desc">{{assessmentResult.levelDescription}}</text>
+      </view>
+    </view>
+
+    <!-- 详细分析 -->
+    <view class="result-analysis">
+      <view class="analysis-item">
+        <text class="analysis-title">整体评价</text>
+        <text class="analysis-content">{{assessmentResult.overallComment}}</text>
+      </view>
+      
+      <view class="analysis-item">
+        <text class="analysis-title">能力分析</text>
+        <view class="ability-chart">
+          <view class="ability-item" wx:for="{{assessmentResult.abilities}}" wx:key="name">
+            <text class="ability-name">{{item.name}}</text>
+            <view class="ability-bar">
+              <view class="ability-fill" style="width: {{item.score}}%"></view>
+            </view>
+            <text class="ability-score">{{item.score}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="analysis-item">
+        <text class="analysis-title">学习建议</text>
+        <view class="suggestion-list">
+          <view class="suggestion-item" wx:for="{{assessmentResult.suggestions}}" wx:key="*this">
+            <text class="suggestion-icon">✅</text>
+            <text class="suggestion-text">{{item}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 历史对比 -->
+    <view class="history-comparison" wx:if="{{assessmentResult.history.length > 0}}">
+      <text class="section-title">历史对比</text>
+      <view class="history-chart">
+        <view class="chart-item" wx:for="{{assessmentResult.history}}" wx:key="date">
+          <text class="chart-date">{{item.date}}</text>
+          <view class="chart-bar">
+            <view class="chart-fill" style="height: {{(item.score/100)*100}}%"></view>
+          </view>
+          <text class="chart-score">{{item.score}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="result-actions">
+      <button class="btn btn-secondary" bindtap="shareResult">分享结果</button>
+      <button class="btn btn-secondary" bindtap="saveReport">保存报告</button>
+      <button class="btn btn-primary" bindtap="startNewTest">重新测试</button>
+    </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-tips" wx:if="{{currentStep === 'select'}}">
+    <view class="tip-item">
+      <text class="tip-icon">ℹ️</text>
+      <text class="tip-text">建议在安静环境下进行测试，确保结果准确性</text>
+    </view>
+    <view class="tip-item">
+      <text class="tip-icon">⏰</text>
+      <text class="tip-text">每种测试都有时间限制，请合理安排答题时间</text>
+    </view>
+  </view>
+
+  <!-- 加载遮罩 -->
+  <view class="loading-mask" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">{{loadingText}}</text>
+    </view>
+  </view>
+</view>

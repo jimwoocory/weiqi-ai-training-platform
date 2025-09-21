@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "Light-YOLOv8 围棋识别",
+  "usingComponents": {
+    "yolo-detector": "../../components/yolo-detector/index"
+  }
+}

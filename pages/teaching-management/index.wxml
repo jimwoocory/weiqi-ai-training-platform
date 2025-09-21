@@ -1,0 +1,203 @@
+<!-- pages/teaching-management/index.wxml -->
+<view class="teaching-container">
+  <!-- 顶部导航 -->
+  <view class="nav-header">
+    <view class="nav-title">教学管理</view>
+    <view class="nav-actions">
+      <view class="action-btn" bindtap="showCalendar">
+        <text class="action-icon">📅</text>
+      </view>
+      <view class="action-btn" bindtap="showSettings">
+        <text class="action-icon">⚙️</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷统计 -->
+  <view class="stats-overview">
+    <view class="stat-card" bindtap="goToClasses">
+      <text class="stat-number">{{stats.totalClasses}}</text>
+      <text class="stat-label">今日课程</text>
+      <text class="stat-icon">🏫</text>
+    </view>
+    <view class="stat-card" bindtap="goToStudents">
+      <text class="stat-number">{{stats.totalStudents}}</text>
+      <text class="stat-label">学生总数</text>
+      <text class="stat-icon">🎓</text>
+    </view>
+    <view class="stat-card" bindtap="goToHomework">
+      <text class="stat-number">{{stats.pendingHomework}}</text>
+      <text class="stat-label">待批作业</text>
+      <text class="stat-icon">📝</text>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="function-menu">
+    <view class="menu-section">
+      <text class="section-title">课程管理</text>
+      <view class="menu-grid">
+        <view class="menu-item" bindtap="goToSchedule">
+          <text class="menu-icon">📅</text>
+          <text class="menu-text">课程安排</text>
+          <view class="menu-badge" wx:if="{{stats.todayClasses > 0}}">{{stats.todayClasses}}</view>
+        </view>
+        <view class="menu-item" bindtap="goToClassRecord">
+          <text class="menu-icon">📝</text>
+          <text class="menu-text">上课记录</text>
+        </view>
+        <view class="menu-item" bindtap="goToAttendance">
+          <text class="menu-icon">✅</text>
+          <text class="menu-text">考勤管理</text>
+        </view>
+        <view class="menu-item" bindtap="goToMakeupClass">
+          <text class="menu-icon">🔄</text>
+          <text class="menu-text">补课安排</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="menu-section">
+      <text class="section-title">学生管理</text>
+      <view class="menu-grid">
+        <view class="menu-item" bindtap="goToStudentList">
+          <text class="menu-icon">👥</text>
+          <text class="menu-text">学生档案</text>
+        </view>
+        <view class="menu-item" bindtap="goToProgress">
+          <text class="menu-icon">📊</text>
+          <text class="menu-text">学习进度</text>
+        </view>
+        <view class="menu-item" bindtap="goToAssessment">
+          <text class="menu-icon">📋</text>
+          <text class="menu-text">水平评估</text>
+        </view>
+        <view class="menu-item" bindtap="goToParentCommunication">
+          <text class="menu-icon">💬</text>
+          <text class="menu-text">家长沟通</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="menu-section">
+      <text class="section-title">教学资源</text>
+      <view class="menu-grid">
+        <view class="menu-item" bindtap="goToHomeworkManage">
+          <text class="menu-icon">📝</text>
+          <text class="menu-text">作业管理</text>
+          <view class="menu-badge" wx:if="{{stats.pendingHomework > 0}}">{{stats.pendingHomework}}</view>
+        </view>
+        <view class="menu-item" bindtap="goToQuestionBank">
+          <text class="menu-icon">❓</text>
+          <text class="menu-text">题库管理</text>
+        </view>
+        <view class="menu-item" bindtap="goToCourseware">
+          <text class="menu-icon">📚</text>
+          <text class="menu-text">课件资料</text>
+        </view>
+        <view class="menu-item" bindtap="goToGameRecord">
+          <text class="menu-icon">🎮</text>
+          <text class="menu-text">对局记录</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日课程 -->
+  <view class="today-classes" wx:if="{{todayClasses.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">今日课程</text>
+      <text class="more-link" bindtap="goToSchedule">查看全部</text>
+    </view>
+    <view class="class-list">
+      <view class="class-item" wx:for="{{todayClasses}}" wx:key="id" bindtap="enterClass" data-class="{{item}}">
+        <view class="class-time">
+          <text class="time-text">{{item.startTime}}</text>
+          <text class="duration-text">{{item.duration}}分钟</text>
+        </view>
+        <view class="class-info">
+          <text class="class-name">{{item.className}}</text>
+          <text class="class-desc">{{item.description}}</text>
+          <view class="class-students">
+            <image class="student-avatar" wx:for="{{item.students}}" wx:key="id" src="{{item.avatar}}" wx:for-item="student"></image>
+            <text class="student-count">{{item.studentCount}}人</text>
+          </view>
+        </view>
+        <view class="class-status">
+          <view class="status-badge status-{{item.status}}">{{item.statusText}}</view>
+          <view class="class-actions">
+            <view class="action-btn" wx:if="{{item.status === 'upcoming'}}" bindtap="startClass" data-id="{{item.id}}">
+              <text class="action-icon">▶️</text>
+            </view>
+            <view class="action-btn" wx:if="{{item.status === 'ongoing'}}" bindtap="continueClass" data-id="{{item.id}}">
+              <text class="action-icon">⏯️</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 待处理事项 -->
+  <view class="pending-tasks">
+    <view class="section-header">
+      <text class="section-title">待处理事项</text>
+      <text class="task-count">{{pendingTasks.length}}项</text>
+    </view>
+    <view class="task-list">
+      <view class="task-item" wx:for="{{pendingTasks}}" wx:key="id" bindtap="handleTask" data-task="{{item}}">
+        <view class="task-icon-wrapper">
+          <image class="task-icon" src="{{item.icon}}"></image>
+          <view class="task-priority priority-{{item.priority}}"></view>
+        </view>
+        <view class="task-content">
+          <text class="task-title">{{item.title}}</text>
+          <text class="task-desc">{{item.description}}</text>
+          <text class="task-time">{{item.timeText}}</text>
+        </view>
+        <view class="task-action">
+          <view class="action-btn" bindtap="quickHandle" data-task="{{item}}">
+            <text class="action-icon">▶</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速操作 -->
+  <view class="quick-actions">
+    <view class="action-item" bindtap="createClass">
+      <text class="action-icon">➕</text>
+      <text class="action-text">新建课程</text>
+    </view>
+    <view class="action-item" bindtap="assignHomework">
+      <text class="action-icon">📝</text>
+      <text class="action-text">布置作业</text>
+    </view>
+    <view class="action-item" bindtap="recordAttendance">
+      <text class="action-icon">✅</text>
+      <text class="action-text">考勤打卡</text>
+    </view>
+    <view class="action-item" bindtap="sendNotification">
+      <text class="action-icon">🔔</text>
+      <text class="action-text">发送通知</text>
+    </view>
+  </view>
+
+  <!-- 日历弹窗 -->
+  <view class="calendar-modal" wx:if="{{showCalendarModal}}">
+    <view class="modal-mask" bindtap="hideCalendar"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">课程日历</text>
+        <view class="modal-close" bindtap="hideCalendar">
+          <text class="close-icon">✕</text>
+        </view>
+      </view>
+      <view class="calendar-content">
+        <!-- 这里可以集成日历组件 -->
+        <text class="calendar-placeholder">日历组件开发中...</text>
+      </view>
+    </view>
+  </view>
+</view>

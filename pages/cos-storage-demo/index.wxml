@@ -1,0 +1,179 @@
+<!-- COS存储演示页面 -->
+<view class="demo-container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">🗄️ COS存储演示</text>
+    <text class="page-subtitle">练习引擎云存储功能测试</text>
+  </view>
+
+  <!-- 存储状态卡片 -->
+  <view class="status-card">
+    <view class="card-header">
+      <text class="card-title">📊 存储状态</text>
+      <button class="refresh-btn" bindtap="refreshStatus">刷新</button>
+    </view>
+    
+    <view class="status-grid">
+      <view class="status-item">
+        <text class="status-label">COS模式</text>
+        <text class="status-value {{cosEnabled ? 'success' : 'warning'}}">
+          {{cosEnabled ? '✅ 开启' : '⚠️ 关闭'}}
+        </text>
+      </view>
+      
+      <view class="status-item">
+        <text class="status-label">同步状态</text>
+        <text class="status-value">{{syncStatus}}</text>
+      </view>
+      
+      <view class="status-item" wx:if="{{storageStats}}">
+        <text class="status-label">本地会话</text>
+        <text class="status-value">{{storageStats.localSessions}}个</text>
+      </view>
+      
+      <view class="status-item" wx:if="{{storageStats}}">
+        <text class="status-label">COS会话</text>
+        <text class="status-value">{{storageStats.cosSessions}}个</text>
+      </view>
+      
+      <view class="status-item" wx:if="{{storageStats}}">
+        <text class="status-label">COS可用性</text>
+        <text class="status-value {{storageStats.cosAvailable ? 'success' : 'error'}}">
+          {{storageStats.cosAvailable ? '✅ 可用' : '❌ 不可用'}}
+        </text>
+      </view>
+      
+      <view class="status-item" wx:if="{{storageStats}}">
+        <text class="status-label">最后同步</text>
+        <text class="status-value">{{lastSyncTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能测试区域 -->
+  <view class="test-section">
+    <view class="section-title">🧪 功能测试</view>
+    
+    <!-- 练习会话测试 -->
+    <view class="test-group">
+      <view class="group-header">
+        <text class="group-title">练习会话管理</text>
+      </view>
+      
+      <view class="test-buttons">
+        <button class="test-btn primary" bindtap="createTestSession">
+          创建测试会话
+        </button>
+        <button class="test-btn" bindtap="loadUserSessions">
+          加载用户会话
+        </button>
+        <button class="test-btn" bindtap="clearAllSessions">
+          清空所有会话
+        </button>
+      </view>
+      
+      <!-- 会话列表 -->
+      <view class="session-list" wx:if="{{userSessions.length > 0}}">
+        <text class="list-title">用户会话列表 ({{userSessions.length}}个)</text>
+        <scroll-view class="session-scroll" scroll-y="true">
+          <view class="session-item" wx:for="{{userSessions}}" wx:key="id">
+            <view class="session-header">
+              <text class="session-id">{{item.id}}</text>
+              <text class="session-status {{item.status}}">{{item.status}}</text>
+            </view>
+            <view class="session-info">
+              <text class="session-detail">分类: {{item.categoryId}}</text>
+              <text class="session-detail">题目: {{item.questionId}}</text>
+              <text class="session-detail">分数: {{item.score}}</text>
+            </view>
+            <view class="session-time">
+              <text class="time-text">{{item.startTime}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- 数据同步测试 -->
+    <view class="test-group">
+      <view class="group-header">
+        <text class="group-title">数据同步</text>
+      </view>
+      
+      <view class="test-buttons">
+        <button class="test-btn primary" bindtap="manualSync" disabled="{{syncing}}">
+          {{syncing ? '同步中...' : '手动同步'}}
+        </button>
+        <button class="test-btn" bindtap="syncLocalToCOS">
+          本地→COS
+        </button>
+        <button class="test-btn" bindtap="syncCOSToLocal">
+          COS→本地
+        </button>
+      </view>
+      
+      <!-- 同步结果 -->
+      <view class="sync-result" wx:if="{{syncResult}}">
+        <view class="result-header">
+          <text class="result-title">同步结果</text>
+          <text class="result-status {{syncResult.success ? 'success' : 'error'}}">
+            {{syncResult.success ? '✅ 成功' : '❌ 失败'}}
+          </text>
+        </view>
+        <text class="result-message">{{syncResult.message}}</text>
+        <view class="result-details" wx:if="{{syncResult.details}}">
+          <text class="detail-text">上传: {{syncResult.details.upload.sessionsSynced}}个会话</text>
+          <text class="detail-text">下载: {{syncResult.details.download.sessionsLoaded}}个会话</text>
+          <text class="detail-text" wx:if="{{syncResult.details.upload.errors.length > 0}}">
+            错误: {{syncResult.details.upload.errors.length}}个
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 存储模式切换 -->
+    <view class="test-group">
+      <view class="group-header">
+        <text class="group-title">存储模式</text>
+      </view>
+      
+      <view class="mode-switch">
+        <view class="switch-item {{cosEnabled ? 'active' : ''}}" bindtap="enableCOSMode">
+          <text class="switch-icon">☁️</text>
+          <text class="switch-text">COS云存储</text>
+          <text class="switch-desc">数据存储在腾讯云COS</text>
+        </view>
+        
+        <view class="switch-item {{!cosEnabled ? 'active' : ''}}" bindtap="enableLocalMode">
+          <text class="switch-icon">📱</text>
+          <text class="switch-text">本地存储</text>
+          <text class="switch-desc">数据存储在本地缓存</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 日志输出 -->
+  <view class="log-section">
+    <view class="log-header">
+      <text class="log-title">📝 操作日志</text>
+      <button class="clear-log-btn" bindtap="clearLogs">清空</button>
+    </view>
+    
+    <scroll-view class="log-content" scroll-y="true" scroll-top="{{logScrollTop}}">
+      <view class="log-item" wx:for="{{logs}}" wx:key="index">
+        <text class="log-time">{{item.time}}</text>
+        <text class="log-message {{item.type}}">{{item.message}}</text>
+      </view>
+      
+      <view class="log-empty" wx:if="{{logs.length === 0}}">
+        <text class="empty-text">暂无日志</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 返回按钮 -->
+  <view class="bottom-actions">
+    <button class="back-btn" bindtap="goBack">返回练习页面</button>
+  </view>
+</view>

@@ -1,0 +1,295 @@
+/* pages/yolo-demo/index.wxss */
+.yolo-demo-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20rpx;
+}
+
+/* 演示选择界面 */
+.demo-selection {
+  width: 100%;
+}
+
+.page-header {
+  text-align: center;
+  padding: 60rpx 0 40rpx;
+  color: white;
+}
+
+.page-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.page-subtitle {
+  display: block;
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 功能介绍 */
+.feature-intro {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.feature-item:last-child {
+  margin-bottom: 0;
+}
+
+.feature-icon {
+  font-size: 48rpx;
+  margin-right: 30rpx;
+  width: 80rpx;
+  text-align: center;
+}
+
+.feature-text {
+  flex: 1;
+}
+
+.feature-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.feature-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 操作按钮 */
+.action-buttons {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 40rpx;
+}
+
+.action-btn {
+  flex: 1;
+  height: 100rpx;
+  line-height: 100rpx;
+  border: none;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: white;
+  box-shadow: 0 8rpx 20rpx rgba(255, 107, 107, 0.3);
+}
+
+.action-btn.secondary {
+  background: linear-gradient(135deg, #4ecdc4, #44a08d);
+  color: white;
+  box-shadow: 0 8rpx 20rpx rgba(78, 205, 196, 0.3);
+}
+
+/* 演示图片 */
+.demo-images {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.section-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20rpx;
+}
+
+.demo-item {
+  display: flex;
+  background-color: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease;
+}
+
+.demo-item:active {
+  transform: scale(0.98);
+}
+
+.demo-image {
+  width: 120rpx;
+  height: 120rpx;
+  flex-shrink: 0;
+}
+
+.demo-info {
+  flex: 1;
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.demo-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.demo-desc {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 检测界面 */
+.detection-interface {
+  width: 100%;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+}
+
+.control-btn {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 20rpx;
+  padding: 10rpx 20rpx;
+  font-size: 26rpx;
+}
+
+.interface-title {
+  color: white;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 结果分析 */
+.result-analysis {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-top: 20rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.analysis-header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.analysis-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.analysis-content {
+  margin-bottom: 30rpx;
+}
+
+.analysis-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+
+.analysis-item:last-child {
+  border-bottom: none;
+}
+
+.analysis-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.analysis-value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.analysis-value.good {
+  color: #4CAF50;
+}
+
+.analysis-value.warning {
+  color: #FF9800;
+}
+
+/* 建议 */
+.recommendations {
+  background-color: #fff3cd;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  border-left: 4rpx solid #ffc107;
+}
+
+.rec-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #856404;
+  margin-bottom: 15rpx;
+}
+
+.rec-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.rec-item {
+  font-size: 26rpx;
+  color: #856404;
+  margin-bottom: 8rpx;
+  line-height: 1.4;
+}
+
+.rec-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 响应式设计 */
+@media (min-width: 750rpx) {
+  .demo-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .action-buttons {
+    max-width: 600rpx;
+    margin: 0 auto 40rpx;
+  }
+}

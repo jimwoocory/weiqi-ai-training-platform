@@ -1,0 +1,481 @@
+/* 练习结果页面样式 */
+
+.result-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40rpx 30rpx;
+}
+
+/* 结果卡片 */
+.result-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 分数展示 */
+.score-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40rpx;
+  margin-bottom: 40rpx;
+}
+
+.score-circle {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #2E8B57 0%, #2E8B57 var(--percentage, 0%), #f0f0f0 var(--percentage, 0%), #f0f0f0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.score-circle::before {
+  content: '';
+  position: absolute;
+  width: 160rpx;
+  height: 160rpx;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.score-number {
+  position: relative;
+  z-index: 1;
+  font-size: 64rpx;
+  font-weight: bold;
+  color: #2E8B57;
+  line-height: 1;
+}
+
+.score-unit {
+  position: relative;
+  z-index: 1;
+  font-size: 24rpx;
+  color: #666;
+  margin-top: -8rpx;
+}
+
+.score-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8rpx;
+}
+
+.score-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.score-subtitle {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 评价信息 */
+.evaluation-section {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.evaluation-level {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 20rpx 30rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.evaluation-excellent {
+  background: linear-gradient(135deg, #ffd700, #ffed4e);
+  color: #8b4513;
+}
+
+.evaluation-good {
+  background: linear-gradient(135deg, #52c41a, #73d13d);
+  color: #fff;
+}
+
+.evaluation-average {
+  background: linear-gradient(135deg, #1890ff, #40a9ff);
+  color: #fff;
+}
+
+.evaluation-needs_improvement {
+  background: linear-gradient(135deg, #faad14, #ffc53d);
+  color: #fff;
+}
+
+.level-icon {
+  font-size: 32rpx;
+}
+
+/* 成就展示 */
+.achievements-section {
+  margin-top: 30rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.achievements-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.achievement-item {
+  padding: 12rpx 20rpx;
+  background: #f6ffed;
+  color: #52c41a;
+  border: 2rpx solid #b7eb8f;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+/* 统计卡片 */
+.stats-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.toggle-btn {
+  padding: 8rpx 16rpx;
+  background: #f5f5f5;
+  color: #666;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+}
+
+.toggle-btn::after {
+  border: none;
+}
+
+/* 基础统计 */
+.basic-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.stat-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 16rpx;
+}
+
+.stat-icon {
+  font-size: 32rpx;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.stat-value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 详细统计 */
+.detailed-stats {
+  margin-top: 30rpx;
+  padding-top: 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.stats-group {
+  margin-bottom: 30rpx;
+}
+
+.group-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stats-label {
+  font-size: 24rpx;
+  color: #666;
+  min-width: 120rpx;
+}
+
+.stats-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-left: 20rpx;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 12rpx;
+  background: #f0f0f0;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2E8B57, #52c41a);
+  border-radius: 6rpx;
+  transition: width 0.5s ease;
+}
+
+.progress-text {
+  font-size: 22rpx;
+  color: #666;
+  min-width: 80rpx;
+  text-align: right;
+}
+
+/* 建议卡片 */
+.suggestions-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+
+.suggestion-bullet {
+  color: #2E8B57;
+  font-weight: bold;
+  margin-top: 4rpx;
+}
+
+.suggestion-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 操作按钮 */
+.actions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.action-row {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  height: 88rpx;
+  border-radius: 22rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #2E8B57, #228B22);
+  color: #fff;
+}
+
+.action-btn.secondary {
+  background: #fff;
+  color: #2E8B57;
+  border: 2rpx solid #2E8B57;
+}
+
+.btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+/* 分享区域 */
+.share-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 20rpx;
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 32rpx;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.share-btn::after {
+  border: none;
+}
+
+.share-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+/* 加载状态 */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.loading-icon {
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .result-container {
+    padding: 30rpx 20rpx;
+  }
+  
+  .result-card {
+    padding: 30rpx;
+  }
+  
+  .score-section {
+    flex-direction: column;
+    gap: 30rpx;
+  }
+  
+  .basic-stats {
+    flex-direction: column;
+  }
+  
+  .action-row {
+    flex-direction: column;
+  }
+}
+
+/* 动画效果 */
+@keyframes scoreAnimation {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.score-circle {
+  animation: scoreAnimation 0.8s ease-out;
+}
+
+.achievement-item {
+  animation: slideInUp 0.6s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(30rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

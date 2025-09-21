@@ -1,0 +1,139 @@
+<!-- 做题页面 -->
+<view class="question-container">
+  <!-- 顶部导航栏 -->
+  <view class="question-header">
+    <view class="header-left">
+      <button class="exit-btn" bindtap="exitPractice">
+        <text class="exit-icon">✕</text>
+      </button>
+    </view>
+    
+    <view class="header-center">
+      <view class="progress-info">
+        <text class="progress-text">{{progress.current}}/{{progress.total}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progress.percentage}}%"></view>
+      </view>
+    </view>
+    
+    <view class="header-right">
+      <view class="timer">
+        <text class="timer-icon">⏱️</text>
+        <text class="timer-text">{{formatTime(timeRemaining)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 题目信息 -->
+  <view class="question-info" wx:if="{{currentQuestion}}">
+    <view class="question-title">{{currentQuestion.title}}</view>
+    <view class="question-description">{{currentQuestion.description}}</view>
+    
+    <view class="question-meta">
+      <view class="difficulty-tag difficulty-{{currentQuestion.difficulty}}">
+        {{currentQuestion.difficulty === 'beginner' ? '初级' : 
+          currentQuestion.difficulty === 'intermediate' ? '中级' : 
+          currentQuestion.difficulty === 'advanced' ? '高级' : '专家级'}}
+      </view>
+      <view class="type-tag">
+        {{currentQuestion.type === 'life_death' ? '死活题' : 
+          currentQuestion.type === 'tesuji' ? '手筋题' : 
+          currentQuestion.type === 'joseki' ? '定式题' : 
+          currentQuestion.type === 'endgame' ? '官子题' : '其他'}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 棋盘区域 -->
+  <view class="board-container">
+    <go-board 
+      board-data="{{boardState.positions}}"
+      board-size="{{boardState.size}}"
+      interactive="{{!isAnswered}}"
+      bind:boardtap="onBoardTap">
+    </go-board>
+    
+    <!-- 提示信息 -->
+    <view class="hint-overlay" wx:if="{{showHint && currentQuestion}}">
+      <view class="hint-content">
+        <view class="hint-title">💡 提示</view>
+        <view class="hint-text">观察棋盘上的关键位置，思考如何达成题目要求。</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 答题区域 -->
+  <view class="answer-section">
+    <!-- 未答题状态 -->
+    <view class="answer-actions" wx:if="{{!isAnswered}}">
+      <button class="action-btn hint-btn" bindtap="showHint" disabled="{{showHint}}">
+        <text class="btn-icon">💡</text>
+        <text>提示</text>
+      </button>
+      
+      <button class="action-btn skip-btn" bindtap="skipQuestion">
+        <text class="btn-icon">⏭️</text>
+        <text>跳过</text>
+      </button>
+      
+      <button class="action-btn submit-btn" bindtap="submitAnswer" 
+              disabled="{{!userAnswer}}">
+        <text class="btn-icon">✅</text>
+        <text>提交答案</text>
+      </button>
+    </view>
+
+    <!-- 已答题状态 -->
+    <view class="answer-result" wx:if="{{isAnswered}}">
+      <view class="result-header">
+        <view class="result-icon {{stats.correct > stats.incorrect ? 'correct' : 'incorrect'}}">
+          {{stats.correct > stats.incorrect ? '✓' : '✗'}}
+        </view>
+        <view class="result-text">
+          <text class="result-title">
+            {{stats.correct > stats.incorrect ? '回答正确！' : '回答错误'}}
+          </text>
+          <text class="result-stats">正确率: {{stats.accuracy}}%</text>
+        </view>
+      </view>
+      
+      <!-- 解析 -->
+      <view class="explanation" wx:if="{{showExplanation && currentQuestion}}">
+        <view class="explanation-title">📖 题目解析</view>
+        <view class="explanation-content">{{currentQuestion.explanation}}</view>
+      </view>
+      
+      <!-- 下一题按钮 -->
+      <view class="next-actions">
+        <button class="next-btn" bindtap="nextQuestion">
+          {{currentQuestionIndex < progress.total - 1 ? '下一题' : '完成练习'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-label">正确</text>
+      <text class="stat-value correct">{{stats.correct}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">错误</text>
+      <text class="stat-value incorrect">{{stats.incorrect}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">正确率</text>
+      <text class="stat-value">{{stats.accuracy}}%</text>
+    </view>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-overlay" wx:if="{{isLoading}}">
+  <view class="loading-content">
+    <image class="loading-icon" src="/images/loading.gif"></image>
+    <text class="loading-text">加载题目中...</text>
+  </view>
+</view>

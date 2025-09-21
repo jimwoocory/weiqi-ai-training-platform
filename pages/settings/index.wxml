@@ -1,0 +1,307 @@
+<!-- pages/settings/index.wxml -->
+<view class="settings-container">
+  <!-- 个人信息设置 -->
+  <view class="settings-section">
+    <view class="section-header">
+      <text class="section-title">个人信息</text>
+    </view>
+    
+    <view class="settings-group">
+      <view class="setting-item" bindtap="editNickname">
+        <view class="item-left">
+          <text class="item-label">昵称</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{userInfo.nickname || '未设置'}}</text>
+          <text class="arrow-icon">▶</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="editPhone">
+        <view class="item-left">
+          <text class="item-label">手机号</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{userInfo.phone || '未绑定'}}</text>
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="editEmail">
+        <view class="item-left">
+          <text class="item-label">邮箱</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{userInfo.email || '未设置'}}</text>
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="selectOrganization">
+        <view class="item-left">
+          <text class="item-label">所属机构</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{userInfo.organization || '未选择'}}</text>
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 通知设置 -->
+  <view class="settings-section">
+    <view class="section-header">
+      <text class="section-title">通知设置</text>
+    </view>
+    
+    <view class="settings-group">
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">评测完成通知</text>
+          <text class="item-desc">评测分析完成后推送通知</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{notificationSettings.evaluation}}" 
+                  bindchange="toggleNotification" 
+                  data-type="evaluation" />
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">学习提醒</text>
+          <text class="item-desc">定期提醒进行围棋练习</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{notificationSettings.study}}" 
+                  bindchange="toggleNotification" 
+                  data-type="study" />
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">系统消息</text>
+          <text class="item-desc">接收系统更新和活动消息</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{notificationSettings.system}}" 
+                  bindchange="toggleNotification" 
+                  data-type="system" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 隐私设置 -->
+  <view class="settings-section">
+    <view class="section-header">
+      <text class="section-title">隐私设置</text>
+    </view>
+    
+    <view class="settings-group">
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">评测记录公开</text>
+          <text class="item-desc">允许其他用户查看我的评测记录</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{privacySettings.publicEvaluations}}" 
+                  bindchange="togglePrivacy" 
+                  data-type="publicEvaluations" />
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">学习数据分析</text>
+          <text class="item-desc">允许系统分析我的学习数据以提供个性化建议</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{privacySettings.dataAnalysis}}" 
+                  bindchange="togglePrivacy" 
+                  data-type="dataAnalysis" />
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="viewPrivacyPolicy">
+        <view class="item-left">
+          <text class="item-label">隐私政策</text>
+        </view>
+        <view class="item-right">
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 应用设置 -->
+  <view class="settings-section">
+    <view class="section-header">
+      <text class="section-title">应用设置</text>
+    </view>
+    
+    <view class="settings-group">
+      <view class="setting-item" bindtap="selectLanguage">
+        <view class="item-left">
+          <text class="item-label">语言</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{currentLanguage}}</text>
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">自动保存评测</text>
+          <text class="item-desc">自动保存每次评测结果</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{appSettings.autoSave}}" 
+                  bindchange="toggleAppSetting" 
+                  data-type="autoSave" />
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="item-left">
+          <text class="item-label">高质量图片</text>
+          <text class="item-desc">上传高质量图片以获得更准确的识别结果</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{appSettings.highQuality}}" 
+                  bindchange="toggleAppSetting" 
+                  data-type="highQuality" />
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="clearCache">
+        <view class="item-left">
+          <text class="item-label">清除缓存</text>
+          <text class="item-desc">清除应用缓存数据</text>
+        </view>
+        <view class="item-right">
+          <text class="cache-size">{{cacheSize}}</text>
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 关于应用 -->
+  <view class="settings-section">
+    <view class="section-header">
+      <text class="section-title">关于应用</text>
+    </view>
+    
+    <view class="settings-group">
+      <view class="setting-item" bindtap="checkUpdate">
+        <view class="item-left">
+          <text class="item-label">检查更新</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">v{{appVersion}}</text>
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="viewUserAgreement">
+        <view class="item-left">
+          <text class="item-label">用户协议</text>
+        </view>
+        <view class="item-right">
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="contactSupport">
+        <view class="item-left">
+          <text class="item-label">联系客服</text>
+        </view>
+        <view class="item-right">
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="rateApp">
+        <view class="item-left">
+          <text class="item-label">给我们评分</text>
+        </view>
+        <view class="item-right">
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 账户管理 -->
+  <view class="settings-section">
+    <view class="danger-group">
+      <view class="setting-item" bindtap="exportData">
+        <view class="item-left">
+          <text class="item-label">导出数据</text>
+          <text class="item-desc">导出我的所有评测数据</text>
+        </view>
+        <view class="item-right">
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+
+      <view class="setting-item danger" bindtap="deleteAccount">
+        <view class="item-left">
+          <text class="item-label danger-text">删除账户</text>
+          <text class="item-desc">永久删除账户和所有数据</text>
+        </view>
+        <view class="item-right">
+          <text class="icon">▶️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑昵称弹窗 -->
+<view class="modal-overlay {{showNicknameModal ? 'show' : ''}}" bindtap="hideNicknameModal">
+  <view class="edit-modal" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">编辑昵称</text>
+      <button class="modal-close" bindtap="hideNicknameModal">×</button>
+    </view>
+    <view class="modal-content">
+      <input class="edit-input" placeholder="请输入昵称" 
+             value="{{editNicknameValue}}" 
+             bindinput="onNicknameInput" 
+             maxlength="20" />
+    </view>
+    <view class="modal-footer">
+      <button class="cancel-btn" bindtap="hideNicknameModal">取消</button>
+      <button class="confirm-btn" bindtap="saveNickname">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- 语言选择弹窗 -->
+<view class="modal-overlay {{showLanguageModal ? 'show' : ''}}" bindtap="hideLanguageModal">
+  <view class="language-modal" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">选择语言</text>
+      <button class="modal-close" bindtap="hideLanguageModal">×</button>
+    </view>
+    <view class="modal-content">
+      <view class="language-list">
+        <view class="language-item {{currentLanguage === '简体中文' ? 'active' : ''}}" 
+              bindtap="selectLanguageOption" data-lang="简体中文">
+          <text class="language-name">简体中文</text>
+          <text class="check-icon" wx:if="{{currentLanguage === '简体中文'}}">✓</text>
+        </view>
+        <view class="language-item {{currentLanguage === 'English' ? 'active' : ''}}" 
+              bindtap="selectLanguageOption" data-lang="English">
+          <text class="language-name">English</text>
+          <text class="check-icon" wx:if="{{currentLanguage === 'English'}}">✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

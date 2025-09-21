@@ -1,0 +1,506 @@
+<!-- pages/analytics/index.wxml -->
+<view class="analytics-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-title">数据分析</view>
+    <view class="nav-actions">
+      <button class="nav-btn" bindtap="exportReport">
+        <text class="nav-icon">📤</text>
+        <text>导出</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 时间筛选 -->
+  <view class="time-filter">
+    <scroll-view class="filter-scroll" scroll-x="true">
+      <view class="filter-item {{timeRange === 'week' ? 'active' : ''}}" 
+            bindtap="setTimeRange" data-range="week">
+        <text class="filter-text">最近一周</text>
+      </view>
+      <view class="filter-item {{timeRange === 'month' ? 'active' : ''}}" 
+            bindtap="setTimeRange" data-range="month">
+        <text class="filter-text">最近一月</text>
+      </view>
+      <view class="filter-item {{timeRange === 'quarter' ? 'active' : ''}}" 
+            bindtap="setTimeRange" data-range="quarter">
+        <text class="filter-text">最近三月</text>
+      </view>
+      <view class="filter-item {{timeRange === 'year' ? 'active' : ''}}" 
+            bindtap="setTimeRange" data-range="year">
+        <text class="filter-text">最近一年</text>
+      </view>
+      <view class="filter-item {{timeRange === 'custom' ? 'active' : ''}}" 
+            bindtap="setTimeRange" data-range="custom">
+        <text class="filter-text">自定义</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 数据概览 -->
+  <view class="data-overview">
+    <view class="overview-grid">
+      <!-- 学生视图 -->
+      <block wx:if="{{userRole === 'student'}}">
+        <view class="overview-card">
+          <view class="card-icon student">
+            <text class="icon">🎯</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{studentStats.totalPractices}}</text>
+            <text class="card-label">练习次数</text>
+            <text class="card-change {{studentStats.practiceChange >= 0 ? 'positive' : 'negative'}}">
+              {{studentStats.practiceChange >= 0 ? '+' : ''}}{{studentStats.practiceChange}}%
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon student">
+            <text class="icon">🎯</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{studentStats.averageAccuracy}}%</text>
+            <text class="card-label">平均正确率</text>
+            <text class="card-change {{studentStats.accuracyChange >= 0 ? 'positive' : 'negative'}}">
+              {{studentStats.accuracyChange >= 0 ? '+' : ''}}{{studentStats.accuracyChange}}%
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon student">
+            <text class="icon">📊</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{studentStats.currentLevel}}</text>
+            <text class="card-label">当前等级</text>
+            <text class="card-change positive">
+              +{{studentStats.levelProgress}}%
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon student">
+            <text class="icon">⏰</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{studentStats.studyTime}}h</text>
+            <text class="card-label">学习时长</text>
+            <text class="card-change {{studentStats.timeChange >= 0 ? 'positive' : 'negative'}}">
+              {{studentStats.timeChange >= 0 ? '+' : ''}}{{studentStats.timeChange}}%
+            </text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 老师视图 -->
+      <block wx:if="{{userRole === 'teacher'}}">
+        <view class="overview-card">
+          <view class="card-icon teacher">
+            <text class="icon">👥</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{teacherStats.totalStudents}}</text>
+            <text class="card-label">学生总数</text>
+            <text class="card-change {{teacherStats.studentChange >= 0 ? 'positive' : 'negative'}}">
+              {{teacherStats.studentChange >= 0 ? '+' : ''}}{{teacherStats.studentChange}}
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon teacher">
+            <text class="icon">📚</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{teacherStats.totalClasses}}</text>
+            <text class="card-label">课程数量</text>
+            <text class="card-change {{teacherStats.classChange >= 0 ? 'positive' : 'negative'}}">
+              {{teacherStats.classChange >= 0 ? '+' : ''}}{{teacherStats.classChange}}
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon teacher">
+            <text class="icon-image">📝</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{teacherStats.pendingHomework}}</text>
+            <text class="card-label">待批改作业</text>
+            <text class="card-change {{teacherStats.homeworkChange >= 0 ? 'negative' : 'positive'}}">
+              {{teacherStats.homeworkChange >= 0 ? '+' : ''}}{{teacherStats.homeworkChange}}
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon teacher">
+            <text class="icon">⭐</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{teacherStats.averageRating}}</text>
+            <text class="card-label">平均评分</text>
+            <text class="card-change {{teacherStats.ratingChange >= 0 ? 'positive' : 'negative'}}">
+              {{teacherStats.ratingChange >= 0 ? '+' : ''}}{{teacherStats.ratingChange}}
+            </text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 管理员视图 -->
+      <block wx:if="{{userRole === 'admin'}}">
+        <view class="overview-card">
+          <view class="card-icon admin">
+            <text class="icon">👤</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{adminStats.totalUsers}}</text>
+            <text class="card-label">总用户数</text>
+            <text class="card-change {{adminStats.userChange >= 0 ? 'positive' : 'negative'}}">
+              {{adminStats.userChange >= 0 ? '+' : ''}}{{adminStats.userChange}}
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon admin">
+            <text class="icon">💰</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">¥{{adminStats.totalRevenue}}</text>
+            <text class="card-label">总收入</text>
+            <text class="card-change {{adminStats.revenueChange >= 0 ? 'positive' : 'negative'}}">
+              {{adminStats.revenueChange >= 0 ? '+' : ''}}{{adminStats.revenueChange}}%
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon admin">
+            <text class="icon">🔥</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{adminStats.activeUsers}}</text>
+            <text class="card-label">活跃用户</text>
+            <text class="card-change {{adminStats.activeChange >= 0 ? 'positive' : 'negative'}}">
+              {{adminStats.activeChange >= 0 ? '+' : ''}}{{adminStats.activeChange}}%
+            </text>
+          </view>
+        </view>
+        
+        <view class="overview-card">
+          <view class="card-icon admin">
+            <text class="icon">📈</text>
+          </view>
+          <view class="card-content">
+            <text class="card-value">{{adminStats.retentionRate}}%</text>
+            <text class="card-label">留存率</text>
+            <text class="card-change {{adminStats.retentionChange >= 0 ? 'positive' : 'negative'}}">
+              {{adminStats.retentionChange >= 0 ? '+' : ''}}{{adminStats.retentionChange}}%
+            </text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 图表区域 -->
+  <view class="charts-section">
+    <!-- 学习趋势图 -->
+    <view class="chart-card">
+      <view class="chart-header">
+        <text class="chart-title">学习趋势</text>
+        <view class="chart-legend">
+          <view class="legend-item">
+            <view class="legend-dot practice"></view>
+            <text class="legend-text">练习次数</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-dot accuracy"></view>
+            <text class="legend-text">正确率</text>
+          </view>
+        </view>
+      </view>
+      <canvas class="chart-canvas" canvas-id="trendChart"></canvas>
+    </view>
+
+    <!-- 能力雷达图 -->
+    <view class="chart-card" wx:if="{{userRole === 'student'}}">
+      <view class="chart-header">
+        <text class="chart-title">能力分析</text>
+        <button class="chart-action" bindtap="refreshAbilityData">
+          <text class="action-icon">🔄</text>
+        </button>
+      </view>
+      <canvas class="chart-canvas radar" canvas-id="abilityChart"></canvas>
+      <view class="ability-details">
+        <view class="ability-item" wx:for="{{abilityData}}" wx:key="name">
+          <text class="ability-name">{{item.name}}</text>
+          <view class="ability-progress">
+            <view class="progress-bar">
+              <view class="progress-fill" style="width: {{item.score}}%"></view>
+            </view>
+            <text class="ability-score">{{item.score}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 学生分布图 -->
+    <view class="chart-card" wx:if="{{userRole === 'teacher' || userRole === 'admin'}}">
+      <view class="chart-header">
+        <text class="chart-title">学生等级分布</text>
+        <picker range="{{classOptions}}" range-key="name" 
+                value="{{selectedClassIndex}}" bindchange="onClassChange">
+          <view class="class-selector">
+            <text class="selector-text">{{classOptions[selectedClassIndex].name}}</text>
+            <text class="icon">🔽</text>
+          </view>
+        </picker>
+      </view>
+      <canvas class="chart-canvas pie" canvas-id="distributionChart"></canvas>
+      <view class="distribution-legend">
+        <view class="legend-item" wx:for="{{levelDistribution}}" wx:key="level">
+          <view class="legend-dot" style="background-color: {{item.color}}"></view>
+          <text class="legend-text">{{item.level}}</text>
+          <text class="legend-count">({{item.count}})</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 收入统计图 -->
+    <view class="chart-card" wx:if="{{userRole === 'admin'}}">
+      <view class="chart-header">
+        <text class="chart-title">收入统计</text>
+        <view class="chart-tabs">
+          <text class="tab-item {{revenueType === 'monthly' ? 'active' : ''}}" 
+                bindtap="setRevenueType" data-type="monthly">月度</text>
+          <text class="tab-item {{revenueType === 'quarterly' ? 'active' : ''}}" 
+                bindtap="setRevenueType" data-type="quarterly">季度</text>
+          <text class="tab-item {{revenueType === 'yearly' ? 'active' : ''}}" 
+                bindtap="setRevenueType" data-type="yearly">年度</text>
+        </view>
+      </view>
+      <canvas class="chart-canvas bar" canvas-id="revenueChart"></canvas>
+    </view>
+  </view>
+
+  <!-- 详细数据 -->
+  <view class="details-section">
+    <!-- 学生详细数据 -->
+    <block wx:if="{{userRole === 'student'}}">
+      <view class="detail-card">
+        <view class="detail-header">
+          <text class="detail-title">最近练习记录</text>
+          <text class="detail-more" bindtap="viewAllPractices">查看全部</text>
+        </view>
+        <view class="practice-list">
+          <view class="practice-item" wx:for="{{recentPractices}}" wx:key="id">
+            <view class="practice-info">
+              <text class="practice-type">{{item.typeName}}</text>
+              <text class="practice-date">{{item.date}}</text>
+            </view>
+            <view class="practice-stats">
+              <text class="practice-score">{{item.score}}分</text>
+              <text class="practice-accuracy">{{item.accuracy}}%</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="detail-card">
+        <view class="detail-header">
+          <text class="detail-title">弱项分析</text>
+          <button class="detail-action" bindtap="generateWeaknessReport">
+            <text class="icon">📋</text>
+            <text class="action-text">生成报告</text>
+          </button>
+        </view>
+        <view class="weakness-list">
+          <view class="weakness-item" wx:for="{{weaknessAnalysis}}" wx:key="type">
+            <view class="weakness-info">
+              <text class="weakness-type">{{item.typeName}}</text>
+              <text class="weakness-desc">{{item.description}}</text>
+            </view>
+            <view class="weakness-score">
+              <text class="score-value {{item.level}}">{{item.score}}</text>
+              <text class="score-level">{{item.levelText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 老师详细数据 -->
+    <block wx:if="{{userRole === 'teacher'}}">
+      <view class="detail-card">
+        <view class="detail-header">
+          <text class="detail-title">班级表现</text>
+          <button class="detail-action" bindtap="generateClassReport">
+            <text class="icon">📊</text>
+            <text class="action-text">班级报告</text>
+          </button>
+        </view>
+        <view class="class-performance">
+          <view class="performance-item" wx:for="{{classPerformance}}" wx:key="classId">
+            <view class="class-info">
+              <text class="class-name">{{item.className}}</text>
+              <text class="class-students">{{item.studentCount}}人</text>
+            </view>
+            <view class="performance-metrics">
+              <view class="metric-item">
+                <text class="metric-label">平均分</text>
+                <text class="metric-value">{{item.averageScore}}</text>
+              </view>
+              <view class="metric-item">
+                <text class="metric-label">出勤率</text>
+                <text class="metric-value">{{item.attendanceRate}}%</text>
+              </view>
+              <view class="metric-item">
+                <text class="metric-label">作业完成率</text>
+                <text class="metric-value">{{item.homeworkRate}}%</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="detail-card">
+        <view class="detail-header">
+          <text class="detail-title">学生进步排行</text>
+          <picker range="{{progressPeriods}}" value="{{progressPeriodIndex}}" 
+                  bindchange="onProgressPeriodChange">
+            <view class="period-selector">
+              <text class="selector-text">{{progressPeriods[progressPeriodIndex]}}</text>
+              <text class="icon">🔽</text>
+            </view>
+          </picker>
+        </view>
+        <view class="progress-ranking">
+          <view class="ranking-item" wx:for="{{studentProgress}}" wx:key="studentId">
+            <view class="ranking-number {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+            <view class="student-info">
+              <image class="student-avatar" src="{{item.avatar}}"></image>
+              <text class="student-name">{{item.name}}</text>
+            </view>
+            <view class="progress-info">
+              <text class="progress-value">+{{item.improvement}}</text>
+              <text class="progress-unit">分</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 管理员详细数据 -->
+    <block wx:if="{{userRole === 'admin'}}">
+      <view class="detail-card">
+        <view class="detail-header">
+          <text class="detail-title">运营数据</text>
+          <button class="detail-action" bindtap="generateOperationReport">
+            <text class="icon">⚙️</text>
+            <text class="action-text">运营报告</text>
+          </button>
+        </view>
+        <view class="operation-metrics">
+          <view class="metric-row">
+            <view class="metric-card">
+              <text class="metric-title">新增用户</text>
+              <text class="metric-number">{{operationData.newUsers}}</text>
+              <text class="metric-change {{operationData.newUsersChange >= 0 ? 'positive' : 'negative'}}">
+                {{operationData.newUsersChange >= 0 ? '+' : ''}}{{operationData.newUsersChange}}%
+              </text>
+            </view>
+            <view class="metric-card">
+              <text class="metric-title">活跃用户</text>
+              <text class="metric-number">{{operationData.activeUsers}}</text>
+              <text class="metric-change {{operationData.activeUsersChange >= 0 ? 'positive' : 'negative'}}">
+                {{operationData.activeUsersChange >= 0 ? '+' : ''}}{{operationData.activeUsersChange}}%
+              </text>
+            </view>
+          </view>
+          <view class="metric-row">
+            <view class="metric-card">
+              <text class="metric-title">课程完成率</text>
+              <text class="metric-number">{{operationData.courseCompletionRate}}%</text>
+              <text class="metric-change {{operationData.courseCompletionChange >= 0 ? 'positive' : 'negative'}}">
+                {{operationData.courseCompletionChange >= 0 ? '+' : ''}}{{operationData.courseCompletionChange}}%
+              </text>
+            </view>
+            <view class="metric-card">
+              <text class="metric-title">用户满意度</text>
+              <text class="metric-number">{{operationData.userSatisfaction}}</text>
+              <text class="metric-change {{operationData.satisfactionChange >= 0 ? 'positive' : 'negative'}}">
+                {{operationData.satisfactionChange >= 0 ? '+' : ''}}{{operationData.satisfactionChange}}
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="detail-card">
+        <view class="detail-header">
+          <text class="detail-title">教师排行榜</text>
+          <picker range="{{rankingTypes}}" value="{{rankingTypeIndex}}" 
+                  bindchange="onRankingTypeChange">
+            <view class="ranking-selector">
+              <text class="selector-text">{{rankingTypes[rankingTypeIndex]}}</text>
+              <text class="icon">🔽</text>
+            </view>
+          </picker>
+        </view>
+        <view class="teacher-ranking">
+          <view class="teacher-item" wx:for="{{teacherRanking}}" wx:key="teacherId">
+            <view class="ranking-number {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+            <view class="teacher-info">
+              <image class="teacher-avatar" src="{{item.avatar}}"></image>
+              <view class="teacher-details">
+                <text class="teacher-name">{{item.name}}</text>
+                <text class="teacher-classes">{{item.classCount}}个班级</text>
+              </view>
+            </view>
+            <view class="ranking-score">
+              <text class="score-value">{{item.score}}</text>
+              <text class="score-unit">{{item.unit}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>
+
+<!-- 自定义时间选择弹窗 -->
+<view class="modal-overlay {{showCustomTimeModal ? 'show' : ''}}" bindtap="closeCustomTimeModal">
+  <view class="modal-content" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">自定义时间范围</text>
+      <button class="modal-close" bindtap="closeCustomTimeModal">×</button>
+    </view>
+    
+    <view class="modal-body">
+      <view class="date-picker-group">
+        <label class="picker-label">开始日期</label>
+        <picker mode="date" value="{{customTime.startDate}}" bindchange="onStartDateChange">
+          <view class="date-picker">{{customTime.startDate || '请选择开始日期'}}</view>
+        </picker>
+      </view>
+      
+      <view class="date-picker-group">
+        <label class="picker-label">结束日期</label>
+        <picker mode="date" value="{{customTime.endDate}}" bindchange="onEndDateChange">
+          <view class="date-picker">{{customTime.endDate || '请选择结束日期'}}</view>
+        </picker>
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="modal-btn secondary" bindtap="closeCustomTimeModal">取消</button>
+      <button class="modal-btn primary" bindtap="confirmCustomTime" 
+              disabled="{{!canConfirmCustomTime}}">确定</button>
+    </view>
+  </view>
+</view>

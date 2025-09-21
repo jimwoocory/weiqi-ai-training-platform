@@ -1,0 +1,167 @@
+<!-- 练习结果页面 -->
+<view class="result-container">
+  <!-- 结果卡片 -->
+  <view class="result-card">
+    <!-- 分数展示 -->
+    <view class="score-section">
+      <view class="score-circle">
+        <view class="score-number">{{accuracy}}</view>
+        <view class="score-unit">%</view>
+      </view>
+      <view class="score-info">
+        <view class="score-title">正确率</view>
+        <view class="score-subtitle">{{correctAnswers}}/{{totalQuestions}} 题正确</view>
+      </view>
+    </view>
+
+    <!-- 评价信息 -->
+    <view class="evaluation-section">
+      <view class="evaluation-level evaluation-{{evaluation.level}}">
+        <text class="level-icon">
+          {{evaluation.level === 'excellent' ? '🏆' : 
+            evaluation.level === 'good' ? '👍' : 
+            evaluation.level === 'average' ? '📈' : '💪'}}
+        </text>
+        <text class="level-text">{{evaluation.message}}</text>
+      </view>
+    </view>
+
+    <!-- 成就展示 -->
+    <view class="achievements-section" wx:if="{{achievements.length > 0}}">
+      <view class="section-title">🎉 获得成就</view>
+      <view class="achievements-list">
+        <view class="achievement-item" wx:for="{{achievements}}" wx:key="index">
+          {{item}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-card">
+    <view class="card-header">
+      <view class="card-title">📊 详细统计</view>
+      <button class="toggle-btn" bindtap="toggleDetails">
+        {{showDetails ? '收起' : '展开'}}
+      </button>
+    </view>
+
+    <!-- 基础统计 -->
+    <view class="basic-stats">
+      <view class="stat-item">
+        <view class="stat-icon">⏱️</view>
+        <view class="stat-content">
+          <view class="stat-label">平均用时</view>
+          <view class="stat-value">{{formatTime(averageTime)}}</view>
+        </view>
+      </view>
+      
+      <view class="stat-item">
+        <view class="stat-icon">🎯</view>
+        <view class="stat-content">
+          <view class="stat-label">总分</view>
+          <view class="stat-value">{{score}} 分</view>
+        </view>
+      </view>
+      
+      <view class="stat-item">
+        <view class="stat-icon">📝</view>
+        <view class="stat-content">
+          <view class="stat-label">题目数量</view>
+          <view class="stat-value">{{totalQuestions}} 题</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 详细统计 -->
+    <view class="detailed-stats" wx:if="{{showDetails}}">
+      <!-- 按难度统计 -->
+      <view class="stats-group">
+        <view class="group-title">按难度统计</view>
+        <view class="stats-list">
+          <view class="stats-row" wx:for="{{['beginner', 'intermediate', 'advanced', 'expert']}}" wx:key="difficulty">
+            <view class="stats-label">{{getDifficultyLabel(item)}}</view>
+            <view class="stats-progress">
+              <view class="progress-bar">
+                <view class="progress-fill" 
+                      style="width: {{calculateAccuracyPercentage(stats.byDifficulty[item].correct, stats.byDifficulty[item].total)}}%">
+                </view>
+              </view>
+              <view class="progress-text">
+                {{stats.byDifficulty[item].correct}}/{{stats.byDifficulty[item].total}}
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 按题型统计 -->
+      <view class="stats-group">
+        <view class="group-title">按题型统计</view>
+        <view class="stats-list">
+          <view class="stats-row" wx:for="{{['life_death', 'tesuji', 'joseki', 'endgame']}}" wx:key="type">
+            <view class="stats-label">{{getTypeLabel(item)}}</view>
+            <view class="stats-progress">
+              <view class="progress-bar">
+                <view class="progress-fill" 
+                      style="width: {{calculateAccuracyPercentage(stats.byType[item].correct, stats.byType[item].total)}}%">
+                </view>
+              </view>
+              <view class="progress-text">
+                {{stats.byType[item].correct}}/{{stats.byType[item].total}}
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 建议卡片 -->
+  <view class="suggestions-card" wx:if="{{evaluation.suggestions.length > 0}}">
+    <view class="card-title">💡 学习建议</view>
+    <view class="suggestions-list">
+      <view class="suggestion-item" wx:for="{{evaluation.suggestions}}" wx:key="index">
+        <view class="suggestion-bullet">•</view>
+        <view class="suggestion-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions-section">
+    <view class="action-row">
+      <button class="action-btn secondary" bindtap="viewWrongAnswers">
+        <text class="btn-icon">📝</text>
+        <text>查看错题</text>
+      </button>
+      
+      <button class="action-btn secondary" bindtap="playAgain">
+        <text class="btn-icon">🔄</text>
+        <text>再来一次</text>
+      </button>
+    </view>
+    
+    <view class="action-row">
+      <button class="action-btn primary" bindtap="backToPractice">
+        <text class="btn-icon">📚</text>
+        <text>返回练习</text>
+      </button>
+    </view>
+    
+    <view class="share-section">
+      <button class="share-btn" open-type="share">
+        <text class="share-icon">📤</text>
+        <text>分享成绩</text>
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-overlay" wx:if="{{isLoading}}">
+  <view class="loading-content">
+    <image class="loading-icon" src="/images/loading.gif"></image>
+    <text class="loading-text">计算结果中...</text>
+  </view>
+</view>

@@ -1,0 +1,350 @@
+<!-- pages/practice/index.wxml -->
+<view class="practice-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-title">题库练习</view>
+    <view class="nav-actions">
+      <button class="nav-btn" bindtap="showStats">
+        <text class="nav-icon">📊</text>
+        <text>统计</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 调试信息 -->
+  <view class="debug-section" wx:if="{{showDebug}}">
+    <view class="debug-header">
+      <text class="debug-title">🔧 调试信息</text>
+      <button class="debug-close" bindtap="toggleDebugMode">×</button>
+    </view>
+    <view class="debug-content">
+      <view class="debug-item">
+        <text class="debug-label">分类数量:</text>
+        <text class="debug-value">{{categories.length}}</text>
+      </view>
+      <view class="debug-item">
+        <text class="debug-label">题目总数:</text>
+        <text class="debug-value">{{totalQuestions}}</text>
+      </view>
+      <view class="debug-item">
+        <text class="debug-label">当前模式:</text>
+        <text class="debug-value">{{practiceMode}}</text>
+      </view>
+      <view class="debug-item" wx:if="{{categories.length > 0}}">
+        <text class="debug-label">第一个分类:</text>
+        <text class="debug-value">{{categories[0].name}} ({{categories[0].totalCount}}题)</text>
+      </view>
+      
+      <!-- COS存储状态 -->
+      <view class="debug-item">
+        <text class="debug-label">COS模式:</text>
+        <text class="debug-value {{cosEnabled ? 'success' : 'warning'}}">{{cosEnabled ? '开启' : '关闭'}}</text>
+      </view>
+      <view class="debug-item">
+        <text class="debug-label">同步状态:</text>
+        <text class="debug-value">{{syncStatus}}</text>
+      </view>
+      <view class="debug-item" wx:if="{{storageStats}}">
+        <text class="debug-label">存储统计:</text>
+        <text class="debug-value">本地{{storageStats.localSessions}}个 | COS{{storageStats.cosSessions}}个</text>
+      </view>
+      <view class="debug-item" wx:if="{{storageStats}}">
+        <text class="debug-label">COS可用:</text>
+        <text class="debug-value {{storageStats.cosAvailable ? 'success' : 'error'}}">{{storageStats.cosAvailable ? '是' : '否'}}</text>
+      </view>
+      
+      <view class="debug-actions">
+        <button class="debug-btn" bindtap="testDataLoading">测试数据</button>
+        <button class="debug-btn" bindtap="manualSync">手动同步</button>
+        <button class="debug-btn" bindtap="toggleCOSMode">
+          {{cosEnabled ? '切换到本地' : '切换到COS'}}
+        </button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 调试按钮 -->
+  <view class="debug-toggle" bindtap="toggleDebugMode" wx:if="{{!showDebug}}">
+    <text class="debug-icon">🛠️</text>
+    <text class="debug-text">调试</text>
+  </view>
+
+  <!-- 练习模式选择 -->
+  <view class="mode-selector">
+    <view class="mode-item {{practiceMode === 'category' ? 'active' : ''}}" 
+          bindtap="switchMode" data-mode="category">
+      <text class="mode-icon">📚</text>
+      <text class="mode-text">分类练习</text>
+      <text class="mode-desc">按题型分类练习</text>
+    </view>
+    <view class="mode-item {{practiceMode === 'level' ? 'active' : ''}}" 
+          bindtap="switchMode" data-mode="level">
+      <text class="mode-icon">🎯</text>
+      <text class="mode-text">等级练习</text>
+      <text class="mode-desc">按难度等级练习</text>
+    </view>
+    <view class="mode-item {{practiceMode === 'random' ? 'active' : ''}}" 
+          bindtap="switchMode" data-mode="random">
+      <text class="mode-icon">🎲</text>
+      <text class="mode-text">随机练习</text>
+      <text class="mode-desc">随机混合题目</text>
+    </view>
+  </view>
+
+  <!-- 分类练习 -->
+  <view class="category-practice" wx:if="{{practiceMode === 'category'}}">
+    <view class="section-title">选择练习类型</view>
+    
+    <!-- 调试信息：显示分类数据状态 -->
+    <view class="debug-info" wx:if="{{showDebug}}">
+      <text>分类数组长度: {{categories.length}}</text>
+      <text wx:if="{{categories.length === 0}}">⚠️ 没有加载到分类数据</text>
+    </view>
+    
+    <view class="category-grid">
+      <!-- 空状态提示 -->
+      <view class="empty-state" wx:if="{{categories.length === 0}}">
+        <text class="empty-icon">📭</text>
+        <text class="empty-text">暂无练习分类</text>
+        <button class="reload-btn" bindtap="testDataLoading">重新加载</button>
+      </view>
+      
+      <view class="category-card" wx:for="{{categories}}" wx:key="id" 
+            bindtap="selectCategory" data-id="{{item.id}}">
+        <view class="category-icon-wrapper">
+          <text class="category-icon">{{item.icon}}</text>
+          <view class="category-badge" wx:if="{{item.newCount > 0}}">{{item.newCount}}</view>
+        </view>
+        <view class="category-info">
+          <text class="category-name">{{item.name}}</text>
+          <text class="category-desc">{{item.description}}</text>
+          <view class="category-stats">
+            <text class="stats-item">总题数: {{item.totalCount}}</text>
+            <text class="stats-item">已练: {{item.completedCount}}</text>
+            <text class="stats-item">正确率: {{item.accuracy}}%</text>
+          </view>
+        </view>
+        <view class="category-progress">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.progress}}%"></view>
+          </view>
+          <text class="progress-text">{{item.progress}}%</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 等级练习 -->
+  <view class="level-practice" wx:if="{{practiceMode === 'level'}}">
+    <view class="section-title">选择难度等级</view>
+    <view class="level-list">
+      <view class="level-item {{item.locked ? 'locked' : ''}}" 
+            wx:for="{{levels}}" wx:key="id"
+            bindtap="selectLevel" data-id="{{item.id}}">
+        <view class="level-icon">
+          <text class="level-image">{{item.icon}}</text>
+          <view class="level-lock" wx:if="{{item.locked}}">
+            <text class="lock-icon">🔒</text>
+          </view>
+        </view>
+        <view class="level-content">
+          <view class="level-header">
+            <text class="level-name">{{item.name}}</text>
+            <view class="level-stars star-rating">
+              <text class="star {{index < item.stars ? 'filled' : ''}}" 
+                     wx:for="{{[1,2,3]}}" wx:key="*this">⭐</text>
+            </view>
+          </view>
+          <text class="level-desc">{{item.description}}</text>
+          <view class="level-progress" wx:if="{{!item.locked}}">
+            <text class="progress-label">完成进度</text>
+            <view class="progress-bar">
+              <view class="progress-fill" style="width: {{item.progress}}%"></view>
+            </view>
+            <text class="progress-percent">{{item.progress}}%</text>
+          </view>
+          <view class="level-requirement" wx:if="{{item.locked}}">
+            <text class="requirement-text">需要完成 {{item.requirement}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 随机练习 -->
+  <view class="random-practice" wx:if="{{practiceMode === 'random'}}">
+    <view class="section-title">随机练习设置</view>
+    <view class="random-settings">
+      <view class="setting-group">
+        <label class="setting-label">题目数量</label>
+        <view class="quantity-selector">
+          <view class="quantity-item {{randomSettings.count === 10 ? 'selected' : ''}}" 
+                bindtap="setQuantity" data-count="10">10题</view>
+          <view class="quantity-item {{randomSettings.count === 20 ? 'selected' : ''}}" 
+                bindtap="setQuantity" data-count="20">20题</view>
+          <view class="quantity-item {{randomSettings.count === 50 ? 'selected' : ''}}" 
+                bindtap="setQuantity" data-count="50">50题</view>
+        </view>
+      </view>
+      
+      <view class="setting-group">
+        <label class="setting-label">难度范围</label>
+        <view class="difficulty-range">
+          <picker range="{{difficultyOptions}}" value="{{randomSettings.minDifficulty}}" 
+                  bindchange="onMinDifficultyChange">
+            <view class="picker-item">
+              <text>最低: {{difficultyOptions[randomSettings.minDifficulty]}}</text>
+            </view>
+          </picker>
+          <picker range="{{difficultyOptions}}" value="{{randomSettings.maxDifficulty}}" 
+                  bindchange="onMaxDifficultyChange">
+            <view class="picker-item">
+              <text>最高: {{difficultyOptions[randomSettings.maxDifficulty]}}</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      
+      <view class="setting-group">
+        <label class="setting-label">题型选择</label>
+        <view class="type-selector">
+          <view class="type-item {{item.selected ? 'selected' : ''}}" 
+                wx:for="{{questionTypes}}" wx:key="id"
+                bindtap="toggleType" data-id="{{item.id}}">
+            <image class="type-icon" src="{{item.icon}}"></image>
+            <text class="type-name">{{item.name}}</text>
+            <view class="type-check" wx:if="{{item.selected}}">✓</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="random-actions">
+      <button class="start-btn" bindtap="startRandomPractice" 
+              disabled="{{!canStartRandom}}">
+        开始练习
+      </button>
+    </view>
+  </view>
+
+  <!-- 最近练习记录 -->
+  <view class="recent-practice">
+    <view class="section-header">
+      <text class="section-title">最近练习</text>
+      <text class="section-more" bindtap="viewAllHistory">查看全部</text>
+    </view>
+    <scroll-view class="history-scroll" scroll-x="true">
+      <view class="history-item" wx:for="{{recentHistory}}" wx:key="id" 
+            bindtap="reviewPractice" data-id="{{item.id}}">
+        <view class="history-header">
+          <text class="history-type">{{item.typeName}}</text>
+          <text class="history-date">{{item.date}}</text>
+        </view>
+        <view class="history-stats">
+          <view class="stat-item">
+            <text class="stat-label">题数</text>
+            <text class="stat-value">{{item.totalQuestions}}</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-label">正确</text>
+            <text class="stat-value correct">{{item.correctAnswers}}</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-label">正确率</text>
+            <text class="stat-value">{{item.accuracy}}%</text>
+          </view>
+        </view>
+        <view class="history-score">
+          <text class="score-label">得分</text>
+          <text class="score-value">{{item.score}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 每日挑战 -->
+  <view class="daily-challenge">
+    <view class="challenge-header">
+      <view class="challenge-title">
+        <text class="challenge-icon">🏆</text>
+        <text class="challenge-text">每日挑战</text>
+      </view>
+      <view class="challenge-reward">
+        <text class="reward-icon">🪙</text>
+        <text class="reward-text">+{{dailyChallenge.reward}}积分</text>
+      </view>
+    </view>
+    <view class="challenge-content">
+      <text class="challenge-desc">{{dailyChallenge.description}}</text>
+      <view class="challenge-progress">
+        <text class="progress-text">进度: {{dailyChallenge.current}}/{{dailyChallenge.target}}</text>
+        <view class="progress-bar">
+          <view class="progress-fill" 
+                style="width: {{(dailyChallenge.current / dailyChallenge.target) * 100}}%"></view>
+        </view>
+      </view>
+    </view>
+    <view class="challenge-actions">
+      <button class="challenge-btn {{dailyChallenge.completed ? 'completed' : ''}}" 
+              bindtap="startChallenge" disabled="{{dailyChallenge.completed}}">
+        {{dailyChallenge.completed ? '已完成' : '开始挑战'}}
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 统计弹窗 -->
+<view class="modal-overlay {{showStatsModal ? 'show' : ''}}" bindtap="closeStatsModal">
+  <view class="modal-content stats-modal" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">练习统计</text>
+      <button class="modal-close" bindtap="closeStatsModal">×</button>
+    </view>
+    
+    <view class="modal-body">
+      <view class="stats-overview">
+        <view class="overview-item">
+          <text class="overview-value">{{practiceStats.totalPractices}}</text>
+          <text class="overview-label">总练习次数</text>
+        </view>
+        <view class="overview-item">
+          <text class="overview-value">{{practiceStats.totalQuestions}}</text>
+          <text class="overview-label">总题目数</text>
+        </view>
+        <view class="overview-item">
+          <text class="overview-value">{{practiceStats.averageAccuracy}}%</text>
+          <text class="overview-label">平均正确率</text>
+        </view>
+        <view class="overview-item">
+          <text class="overview-value">{{practiceStats.totalScore}}</text>
+          <text class="overview-label">总积分</text>
+        </view>
+      </view>
+      
+      <view class="stats-chart">
+        <view class="chart-title">最近7天练习情况</view>
+        <canvas class="chart-canvas" canvas-id="practiceChart"></canvas>
+      </view>
+      
+      <view class="stats-breakdown">
+        <view class="breakdown-title">题型统计</view>
+        <view class="breakdown-list">
+          <view class="breakdown-item" wx:for="{{practiceStats.typeBreakdown}}" wx:key="type">
+            <view class="breakdown-header">
+              <text class="breakdown-name">{{item.name}}</text>
+              <text class="breakdown-accuracy">{{item.accuracy}}%</text>
+            </view>
+            <view class="breakdown-progress">
+              <view class="progress-bar">
+                <view class="progress-fill" style="width: {{item.accuracy}}%"></view>
+              </view>
+            </view>
+            <view class="breakdown-stats">
+              <text class="breakdown-stat">{{item.correct}}/{{item.total}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "练习题目",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "go-board": "/components/go-board/index"
+  }
+}

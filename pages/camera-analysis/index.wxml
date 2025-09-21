@@ -1,0 +1,234 @@
+<!-- pages/camera-analysis/index.wxml -->
+<view class="camera-analysis-container">
+  
+  <!-- 步骤指示器 -->
+  <view class="step-indicator">
+    <view class="step {{currentStep === 'capture' ? 'active' : currentStep === 'recognize' || currentStep === 'adjust' || currentStep === 'analyze' || currentStep === 'result' ? 'completed' : ''}}">
+      <view class="step-number">1</view>
+      <view class="step-text">拍照</view>
+    </view>
+    <view class="step-line {{currentStep === 'recognize' || currentStep === 'adjust' || currentStep === 'analyze' || currentStep === 'result' ? 'completed' : ''}}"></view>
+    <view class="step {{currentStep === 'recognize' ? 'active' : currentStep === 'adjust' || currentStep === 'analyze' || currentStep === 'result' ? 'completed' : ''}}">
+      <view class="step-number">2</view>
+      <view class="step-text">识别</view>
+    </view>
+    <view class="step-line {{currentStep === 'adjust' || currentStep === 'analyze' || currentStep === 'result' ? 'completed' : ''}}"></view>
+    <view class="step {{currentStep === 'adjust' ? 'active' : currentStep === 'analyze' || currentStep === 'result' ? 'completed' : ''}}">
+      <view class="step-number">3</view>
+      <view class="step-text">调整</view>
+    </view>
+    <view class="step-line {{currentStep === 'analyze' || currentStep === 'result' ? 'completed' : ''}}"></view>
+    <view class="step {{currentStep === 'analyze' ? 'active' : currentStep === 'result' ? 'completed' : ''}}">
+      <view class="step-number">4</view>
+      <view class="step-text">分析</view>
+    </view>
+  </view>
+
+  <!-- 拍照阶段 -->
+  <view class="capture-section" wx:if="{{currentStep === 'capture'}}">
+    <view class="capture-tips">
+      <text class="icon">💡</text>
+      <view class="tip-title">拍照识别棋盘</view>
+      <view class="tip-desc">请确保棋盘清晰完整，光线充足</view>
+      <view class="tip-list">
+        <view class="tip-item">• 棋盘占据画面主要部分</view>
+        <view class="tip-item">• 避免阴影和反光</view>
+        <view class="tip-item">• 保持手机稳定</view>
+      </view>
+    </view>
+    
+    <view class="capture-buttons">
+      <button class="capture-btn primary" bindtap="onTakePhoto" disabled="{{isCapturing}}">
+        <text class="icon">📷</text>
+        {{isCapturing ? '拍照中...' : '拍照'}}
+      </button>
+      <button class="capture-btn secondary" bindtap="onChooseFromAlbum">
+        <text class="icon">🖼️</text>
+        从相册选择
+      </button>
+    </view>
+  </view>
+
+  <!-- 识别阶段 -->
+  <view class="recognition-section" wx:if="{{currentStep === 'recognize'}}">
+    <view class="captured-image">
+      <image class="image" src="{{capturedImage}}" mode="aspectFit"></image>
+      <view class="image-overlay" wx:if="{{isRecognizing}}">
+        <view class="recognition-progress">
+          <view class="progress-circle">
+            <view class="progress-text">{{recognitionProgress}}%</view>
+          </view>
+          <view class="progress-desc">AI正在识别棋盘...</view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="recognition-status">
+      <view class="status-text" wx:if="{{isRecognizing}}">
+        正在识别棋盘布局，请稍候...
+      </view>
+      <view class="error-message" wx:if="{{errorMessage}}">
+        {{errorMessage}}
+        <button class="retry-btn" bindtap="onTakePhoto">重新拍照</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调整阶段 -->
+  <view class="adjustment-section" wx:if="{{currentStep === 'adjust'}}">
+    <view class="adjustment-header">
+      <view class="confidence-info">
+        <text class="confidence-label">识别置信度:</text>
+        <text class="confidence-value">{{recognitionResult.confidenceText}}</text>
+      </view>
+      <view class="adjustment-tips" wx:if="{{recognitionResult.confidence < 0.8}}">
+        识别置信度较低，建议手动调整
+      </view>
+    </view>
+
+    <!-- 围棋棋盘组件 -->
+    <view class="board-container">
+      <go-board 
+        size="{{boardSize}}"
+        stones="{{recognitionResult.boardState.stones}}"
+        readonly="{{false}}"
+        showCoordinates="{{true}}"
+        bindstoneplace="onBoardTap"
+      ></go-board>
+    </view>
+
+    <!-- 调整工具栏 -->
+    <view class="adjustment-toolbar">
+      <view class="tool-title">选择工具:</view>
+      <view class="tool-buttons">
+        <button 
+          class="tool-btn {{selectedTool === 'black' ? 'active' : ''}}"
+          data-tool="black"
+          bindtap="onToolSelect"
+        >
+          <view class="stone black"></view>
+          黑子
+        </button>
+        <button 
+          class="tool-btn {{selectedTool === 'white' ? 'active' : ''}}"
+          data-tool="white"
+          bindtap="onToolSelect"
+        >
+          <view class="stone white"></view>
+          白子
+        </button>
+        <button 
+          class="tool-btn {{selectedTool === 'empty' ? 'active' : ''}}"
+          data-tool="empty"
+          bindtap="onToolSelect"
+        >
+          <text class="icon">🧹</text>
+          擦除
+        </button>
+      </view>
+    </view>
+
+    <view class="adjustment-actions">
+      <button class="action-btn secondary" bindtap="onTakePhoto">重新拍照</button>
+      <button class="action-btn primary" bindtap="onAdjustmentComplete">完成调整</button>
+    </view>
+  </view>
+
+  <!-- 分析阶段 -->
+  <view class="analysis-section" wx:if="{{currentStep === 'analyze'}}">
+    <view class="analysis-progress">
+      <view class="progress-container">
+        <view class="progress-circle large">
+          <view class="progress-fill" style="transform: rotate({{analysisProgress * 3.6}}deg)"></view>
+          <view class="progress-text">{{analysisProgress}}%</view>
+        </view>
+        <view class="progress-desc">AI正在深度分析局面...</view>
+      </view>
+      
+      <view class="analysis-tips">
+        <view class="tip-item">• 分析棋子气数和死活</view>
+        <view class="tip-item">• 计算双方胜率</view>
+        <view class="tip-item">• 寻找最佳落子点</view>
+        <view class="tip-item">• 生成专业建议</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结果阶段 -->
+  <view class="result-section" wx:if="{{currentStep === 'result' && analysisResult}}">
+    <view class="result-header">
+      <view class="result-title">分析完成</view>
+      <view class="result-score">
+        <text class="score-label">局面评分:</text>
+        <text class="score-value">{{analysisResult.evaluation}}</text>
+      </view>
+    </view>
+
+    <!-- 胜率显示 -->
+    <view class="win-rate-section">
+      <view class="win-rate-title">胜率分析</view>
+      <view class="win-rate-bars">
+        <view class="win-rate-bar">
+          <view class="bar-label">黑棋</view>
+          <view class="bar-container">
+            <view class="bar-fill black" style="width: {{analysisResult.winRate.black}}%"></view>
+          </view>
+          <view class="bar-value">{{analysisResult.winRate.blackText}}</view>
+        </view>
+        <view class="win-rate-bar">
+          <view class="bar-label">白棋</view>
+          <view class="bar-container">
+            <view class="bar-fill white" style="width: {{analysisResult.winRate.white}}%"></view>
+          </view>
+          <view class="bar-value">{{analysisResult.winRate.whiteText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最佳落子建议 -->
+    <view class="best-moves-section" wx:if="{{analysisResult.bestMoves.length > 0}}">
+      <view class="section-title">推荐落子</view>
+      <view class="moves-list">
+        <view 
+          class="move-item" 
+          wx:for="{{analysisResult.bestMoves}}" 
+          wx:key="index"
+          wx:if="{{index < 3}}"
+        >
+          <view class="move-rank">{{index + 1}}</view>
+          <view class="move-info">
+            <view class="move-position">{{item.position.x}},{{item.position.y}}</view>
+            <view class="move-score">评分: {{item.score}}</view>
+          </view>
+          <view class="move-reason">{{item.reason}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分析总结 -->
+    <view class="analysis-summary">
+      <view class="summary-title">AI分析</view>
+      <view class="summary-content">{{analysisResult.analysis}}</view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="result-actions">
+      <button class="action-btn secondary" bindtap="onViewDetailedAnalysis">详细分析</button>
+      <button class="action-btn secondary" bindtap="onShareResult">分享结果</button>
+      <button class="action-btn primary" bindtap="onRestart">重新分析</button>
+    </view>
+  </view>
+
+  <!-- 加载遮罩 -->
+  <view class="loading-mask" wx:if="{{isCapturing || isRecognizing || isAnalyzing}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <view class="loading-text">
+        <block wx:if="{{isCapturing}}">正在拍照...</block>
+        <block wx:elif="{{isRecognizing}}">正在识别...</block>
+        <block wx:elif="{{isAnalyzing}}">正在分析...</block>
+      </view>
+    </view>
+  </view>
+
+</view>

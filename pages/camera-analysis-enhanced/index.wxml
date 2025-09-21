@@ -1,0 +1,156 @@
+<!-- 增强版拍照分析页面 -->
+<view class="container">
+  <!-- 顶部工具栏 -->
+  <view class="toolbar">
+    <view class="mode-indicator">
+      <text class="mode-text">{{getModeDisplayName(detectionMode)}}模式</text>
+      <view class="mode-dot {{detectionMode}}"></view>
+    </view>
+    
+    <view class="toolbar-buttons">
+      <button class="tool-btn" bindtap="switchDetectionMode">切换模式</button>
+      <button class="tool-btn" bindtap="viewStats">统计</button>
+      <button class="tool-btn" bindtap="viewHistory">历史</button>
+    </view>
+  </view>
+
+  <!-- 主要操作区域 -->
+  <view class="main-area">
+    <!-- 当前图片显示 -->
+    <view class="image-container" wx:if="{{currentImage}}">
+      <image 
+        class="current-image" 
+        src="{{currentImage}}" 
+        mode="aspectFit"
+        bindtap="previewImage"
+        data-url="{{currentImage}}"
+      />
+      
+      <!-- 检测结果覆盖层 -->
+      <view class="detection-overlay" wx:if="{{showDetectionOverlay && detectionResult}}">
+        <view class="detection-info">
+          <text class="detection-count">检测到 {{detectionResult.detections.length}} 个对象</text>
+          <text class="detection-time">耗时: {{detectionResult.processingTime}}ms</text>
+        </view>
+      </view>
+      
+      <!-- 上传进度 -->
+      <view class="upload-progress" wx:if="{{showUploadProgress}}">
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{uploadProgress}}%"></view>
+        </view>
+        <text class="progress-text">上传中... {{uploadProgress}}%</text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">📷</text>
+      <text class="empty-text">点击下方按钮开始拍照分析</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button 
+      class="action-btn primary" 
+      bindtap="takePhoto"
+      disabled="{{isDetecting}}"
+    >
+      <text class="btn-icon">📷</text>
+      <text>拍照</text>
+    </button>
+    
+    <button 
+      class="action-btn secondary" 
+      bindtap="chooseImage"
+      disabled="{{isDetecting}}"
+    >
+      <text class="btn-icon">🖼️</text>
+      <text>相册</text>
+    </button>
+  </view>
+
+  <!-- 设置选项 -->
+  <view class="settings-panel">
+    <view class="setting-item">
+      <text class="setting-label">自动上传</text>
+      <switch 
+        class="setting-switch" 
+        checked="{{autoUpload}}" 
+        bindchange="toggleAutoUpload"
+      />
+    </view>
+    
+    <view class="setting-item">
+      <text class="setting-label">自动检测</text>
+      <switch 
+        class="setting-switch" 
+        checked="{{autoDetect}}" 
+        bindchange="toggleAutoDetect"
+      />
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-summary">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalDetections}}</text>
+      <text class="stat-label">总检测</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalUploads}}</text>
+      <text class="stat-label">总上传</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.avgDetectionTime}}ms</text>
+      <text class="stat-label">平均耗时</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{successRateDisplay}}%</text>
+      <text class="stat-label">成功率</text>
+    </view>
+  </view>
+
+  <!-- 最近上传的图片 -->
+  <view class="recent-uploads" wx:if="{{uploadedImages.length > 0}}">
+    <view class="section-title">
+      <text>最近上传</text>
+      <button class="clear-btn" bindtap="resetStats">清空</button>
+    </view>
+    
+    <scroll-view class="upload-list" scroll-x>
+      <view 
+        class="upload-item" 
+        wx:for="{{uploadedImages}}" 
+        wx:key="timestamp"
+        wx:for-index="index"
+      >
+        <image 
+          class="upload-thumb" 
+          src="{{item.cosUrl}}" 
+          mode="aspectFill"
+          bindtap="previewImage"
+          data-url="{{item.cosUrl}}"
+        />
+        <view class="upload-info">
+          <text class="upload-time">{{item.timeDisplay}}</text>
+          <button 
+            class="delete-btn" 
+            bindtap="deleteUploadRecord"
+            data-index="{{index}}"
+            data-key="{{item.key}}"
+          >删除</button>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-mask" wx:if="{{isDetecting}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">AI分析中...</text>
+    </view>
+  </view>
+</view>

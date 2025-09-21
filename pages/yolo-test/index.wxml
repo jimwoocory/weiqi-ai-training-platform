@@ -1,0 +1,256 @@
+<!-- YOLO 测试页面 -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">🤖 YOLO 围棋检测测试</text>
+    <text class="subtitle">Ultralytics HUB 云服务</text>
+  </view>
+
+  <!-- 服务状态卡片 -->
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">🌐 服务状态</text>
+      <button 
+        class="refresh-btn" 
+        size="mini" 
+        bindtap="checkServiceStatus"
+        loading="{{isCheckingService}}"
+      >
+        刷新
+      </button>
+    </view>
+    
+    <view class="status-info">
+      <view wx:if="{{serviceStatus}}">
+        <view class="status-item">
+          <text class="label">状态:</text>
+          <text class="value {{serviceStatus.available ? 'success' : 'error'}}">
+            {{serviceStatus.available ? '✅ 正常' : '❌ 不可用'}}
+          </text>
+        </view>
+        
+        <view class="status-item" wx:if="{{serviceStatus.available}}">
+          <text class="label">延迟:</text>
+          <text class="value">{{serviceStatus.latency}}ms</text>
+        </view>
+        
+        <view class="status-item" wx:if="{{serviceStatus.error}}">
+          <text class="label">错误:</text>
+          <text class="value error">{{serviceStatus.error}}</text>
+        </view>
+      </view>
+      
+      <view wx:else class="loading">
+        <text>检查服务状态中...</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 配额信息卡片 -->
+  <view class="card" wx:if="{{quotaInfo}}">
+    <view class="card-header">
+      <text class="card-title">📊 配额信息</text>
+    </view>
+    
+    <view class="quota-info">
+      <view class="quota-item">
+        <text class="label">剩余次数:</text>
+        <text class="value {{quotaInfo.remaining > 50 ? 'success' : quotaInfo.remaining > 10 ? 'warning' : 'error'}}">
+          {{quotaInfo.remaining}}/{{quotaInfo.limit}}
+        </text>
+      </view>
+      
+      <view class="quota-progress">
+        <view 
+          class="progress-bar" 
+          style="width: {{(quotaInfo.remaining / quotaInfo.limit) * 100}}%"
+        ></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模式切换 -->
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">🔧 检测模式</text>
+    </view>
+    
+    <view class="mode-buttons">
+      <button 
+        class="mode-btn" 
+        size="mini" 
+        data-mode="cloud"
+        bindtap="switchMode"
+      >
+        ☁️ 云端
+      </button>
+      <button 
+        class="mode-btn" 
+        size="mini" 
+        data-mode="local"
+        bindtap="switchMode"
+      >
+        💻 本地
+      </button>
+      <button 
+        class="mode-btn" 
+        size="mini" 
+        data-mode="simulator"
+        bindtap="switchMode"
+      >
+        🎮 模拟
+      </button>
+    </view>
+  </view>
+
+  <!-- 图片选择 -->
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">📷 选择图片</text>
+    </view>
+    
+    <view class="image-actions">
+      <button class="action-btn" bindtap="takePhoto">
+        📸 拍照
+      </button>
+      <button class="action-btn" bindtap="chooseImage">
+        🖼️ 相册
+      </button>
+    </view>
+    
+    <!-- 测试图片 -->
+    <view class="test-images" wx:if="{{testImages.length > 0}}">
+      <text class="section-title">测试图片:</text>
+      <view class="image-grid">
+        <view 
+          class="test-image-item" 
+          wx:for="{{testImages}}" 
+          wx:key="index"
+          data-index="{{index}}"
+          bindtap="useTestImage"
+        >
+          <image class="test-image" src="{{item}}" mode="aspectFill" />
+          <text class="image-label">测试{{index + 1}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 当前图片预览 -->
+  <view class="card" wx:if="{{imagePath}}">
+    <view class="card-header">
+      <text class="card-title">🖼️ 当前图片</text>
+    </view>
+    
+    <view class="image-preview">
+      <image 
+        class="preview-image" 
+        src="{{imagePath}}" 
+        mode="aspectFit"
+        data-url="{{imagePath}}"
+        bindtap="previewImage"
+      />
+      
+      <button 
+        class="detect-btn {{isDetecting ? 'loading' : ''}}" 
+        bindtap="startDetection"
+        data-path="{{imagePath}}"
+        loading="{{isDetecting}}"
+        disabled="{{isDetecting || !serviceStatus.available}}"
+      >
+        {{isDetecting ? '🔍 检测中...' : '🚀 开始检测'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 检测结果 -->
+  <view class="card" wx:if="{{detectionResult}}">
+    <view class="card-header">
+      <text class="card-title">
+        {{detectionResult.success ? '✅ 检测结果' : '❌ 检测失败'}}
+      </text>
+    </view>
+    
+    <view wx:if="{{detectionResult.success}}">
+      <view class="result-summary">
+        <view class="summary-item">
+          <text class="label">检测对象:</text>
+          <text class="value">{{detectionResult.detections.length}}个</text>
+        </view>
+        <view class="summary-item">
+          <text class="label">处理时间:</text>
+          <text class="value">{{detectionResult.processingTime}}ms</text>
+        </view>
+        <view class="summary-item">
+          <text class="label">模型版本:</text>
+          <text class="value">{{detectionResult.modelInfo.version}}</text>
+        </view>
+      </view>
+      
+      <!-- 检测对象列表 -->
+      <view class="detections-list" wx:if="{{detectionResult.detections.length > 0}}">
+        <text class="section-title">检测对象:</text>
+        <view 
+          class="detection-item" 
+          wx:for="{{detectionResult.detections}}" 
+          wx:key="index"
+        >
+          <view class="detection-info">
+            <text class="class-name">{{item.class}}</text>
+            <text class="confidence">{{item.confidenceText}}</text>
+          </view>
+          <view class="bbox-info">
+            <text class="bbox-text">
+              {{item.bboxText}}
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="error-info">
+      <text class="error-text">{{detectionResult.error}}</text>
+    </view>
+  </view>
+
+  <!-- 检测历史 -->
+  <view class="card" wx:if="{{detectionHistory.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">📋 检测历史</text>
+      <button 
+        class="clear-btn" 
+        size="mini" 
+        bindtap="clearHistory"
+      >
+        清空
+      </button>
+    </view>
+    
+    <view class="history-list">
+      <view 
+        class="history-item" 
+        wx:for="{{detectionHistory}}" 
+        wx:key="index"
+        data-index="{{index}}"
+        bindtap="viewDetectionDetail"
+      >
+        <view class="history-info">
+          <text class="timestamp">
+            {{item.timestampText}}
+          </text>
+          <text class="result-summary">
+            {{item.result.success ? item.result.detections.length + '个对象' : '检测失败'}}
+          </text>
+        </view>
+        <text class="processing-time">{{item.processingTime}}ms</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 工具按钮 -->
+  <view class="tools">
+    <button class="tool-btn" size="mini" bindtap="copyConfig">
+      📋 复制配置
+    </button>
+  </view>
+</view>

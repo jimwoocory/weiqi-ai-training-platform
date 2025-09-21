@@ -1,0 +1,149 @@
+<!-- pages/home/index.wxml -->
+<view class="home-container">
+  <!-- 顶部用户信息 -->
+  <view class="user-header">
+    <view class="user-info">
+      <view class="avatar">👤</view>
+      <view class="user-details">
+        <text class="username">{{userInfo.nickname || '用户'}}</text>
+        <text class="user-role">{{roleText}}</text>
+        <text class="institution" wx:if="{{!userInfo.isGuest}}">{{institutionName}}</text>
+      </view>
+    </view>
+    <view class="header-actions">
+      <view class="notification-btn" bindtap="goToNotifications">
+        <text class="icon">🔔</text>
+        <view class="badge" wx:if="{{unreadCount > 0}}">{{unreadCount > 99 ? '99+' : unreadCount}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷功能区 -->
+  <view class="quick-actions">
+    <!-- 学生端功能 -->
+    <block wx:if="{{userInfo.role === 'student'}}">
+      <view class="action-item" bindtap="goToPage" data-url="/pages/camera-analysis/index">
+        <text class="action-icon">📷</text>
+        <text class="action-text">拍照分析</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/level-test/index">
+        <text class="action-icon">📊</text>
+        <text class="action-text">水平测试</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/practice/index">
+        <text class="action-icon">📚</text>
+        <text class="action-text">题库练习</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/homework/index">
+        <text class="action-icon">📝</text>
+        <text class="action-text">我的作业</text>
+      </view>
+    </block>
+
+    <!-- 家长端功能 -->
+    <block wx:elif="{{userInfo.role === 'parent'}}">
+      <view class="action-item" bindtap="goToPage" data-url="/pages/student-profile/index">
+        <text class="icon">👤</text>
+        <text class="action-text">孩子档案</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/reports/index">
+        <text class="icon">📋</text>
+        <text class="action-text">学习报告</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/communication/index">
+        <text class="icon">💬</text>
+        <text class="action-text">师生沟通</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/schedule/index">
+        <text class="icon">📅</text>
+        <text class="action-text">课程安排</text>
+      </view>
+    </block>
+
+    <!-- 老师端功能 -->
+    <block wx:elif="{{userInfo.role === 'teacher'}}">
+      <view class="action-item" bindtap="goToPage" data-url="/pages/class-management/index">
+        <text class="icon">📚</text>
+        <text class="action-text">班级管理</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/homework/index">
+        <text class="icon">📝</text>
+        <text class="action-text">作业管理</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/student-evaluation/index">
+        <text class="icon">📝</text>
+        <text class="action-text">学生评价</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/teaching-tools/index">
+        <text class="icon">🛠️</text>
+        <text class="action-text">教学工具</text>
+      </view>
+    </block>
+
+    <!-- 管理员功能 -->
+    <block wx:elif="{{userInfo.role === 'admin'}}">
+      <view class="action-item" bindtap="goToPage" data-url="/pages/institution-management/index">
+        <text class="icon">🏫</text>
+        <text class="action-text">机构管理</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/teacher-management/index">
+        <text class="icon">👨‍🏫</text>
+        <text class="action-text">教师管理</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/data-analytics/index">
+        <text class="icon">📊</text>
+        <text class="action-text">数据分析</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-url="/pages/system-settings/index">
+        <text class="icon">⚙️</text>
+        <text class="action-text">系统设置</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 今日数据 -->
+  <view class="today-stats">
+    <view class="stats-header">
+      <text class="stats-title">今日数据</text>
+      <text class="stats-date">{{todayDate}}</text>
+    </view>
+    <view class="stats-grid">
+      <view class="stat-item" wx:for="{{todayStats}}" wx:key="key">
+        <text class="stat-number">{{item.value}}</text>
+        <text class="stat-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近活动 -->
+  <view class="recent-activities">
+    <view class="section-header">
+      <text class="section-title">最近活动</text>
+      <text class="more-link" bindtap="goToPage" data-url="/pages/activities/index">查看更多</text>
+    </view>
+    <view class="activity-list">
+      <view class="activity-item" wx:for="{{recentActivities}}" wx:key="id">
+        <view class="activity-icon">
+          <image src="{{item.icon}}" mode="aspectFit"></image>
+        </view>
+        <view class="activity-content">
+          <text class="activity-title">{{item.title}}</text>
+          <text class="activity-desc">{{item.description}}</text>
+          <text class="activity-time">{{item.time}}</text>
+        </view>
+        <view class="activity-status">
+          <text class="status-text status-{{item.status}}">{{item.statusText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 游客提示 -->
+  <view class="guest-tip" wx:if="{{userInfo.isGuest}}">
+    <view class="tip-content">
+      <text class="tip-icon">ℹ️</text>
+      <text class="tip-text">您正在使用游客模式，部分功能受限</text>
+      <text class="tip-link" bindtap="goToLogin">立即登录</text>
+    </view>
+  </view>
+</view>

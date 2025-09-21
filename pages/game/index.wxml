@@ -1,0 +1,346 @@
+<!-- pages/game/index.wxml -->
+<view class="game-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-title">在线对弈</view>
+    <view class="nav-actions">
+      <button class="nav-btn" bindtap="showGameHistory">
+        <text class="icon">📜</text>
+        <text>对局记录</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 游戏模式选择 -->
+  <view class="game-modes">
+    <view class="mode-card {{gameMode === 'quick' ? 'active' : ''}}" 
+          bindtap="selectMode" data-mode="quick">
+      <view class="mode-header">
+        <text class="icon">⚡</text>
+        <text class="mode-title">快速对局</text>
+      </view>
+      <text class="mode-desc">系统自动匹配同等级对手</text>
+      <view class="mode-info">
+        <text class="info-item">⏱️ 15分钟</text>
+        <text class="info-item">🎯 积分对局</text>
+      </view>
+    </view>
+    
+    <view class="mode-card {{gameMode === 'custom' ? 'active' : ''}}" 
+          bindtap="selectMode" data-mode="custom">
+      <view class="mode-header">
+        <text class="icon">⚙️</text>
+        <text class="mode-title">自定义对局</text>
+      </view>
+      <text class="mode-desc">创建房间邀请好友对弈</text>
+      <view class="mode-info">
+        <text class="info-item">🏠 私人房间</text>
+        <text class="info-item">⚙️ 自定义规则</text>
+      </view>
+    </view>
+    
+    <view class="mode-card {{gameMode === 'ai' ? 'active' : ''}}" 
+          bindtap="selectMode" data-mode="ai">
+      <view class="mode-header">
+        <text class="icon">🤖</text>
+        <text class="mode-title">人机对弈</text>
+      </view>
+      <text class="mode-desc">与AI进行练习对局</text>
+      <view class="mode-info">
+        <text class="info-item">🤖 多种AI</text>
+        <text class="info-item">📚 学习模式</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速对局 -->
+  <view class="quick-game" wx:if="{{gameMode === 'quick'}}">
+    <view class="player-info">
+      <view class="player-card">
+        <image class="player-avatar" src="{{userInfo.avatar}}"></image>
+        <view class="player-details">
+          <text class="player-name">{{userInfo.nickname}}</text>
+          <text class="player-level">{{userInfo.level}}</text>
+          <text class="player-rating">积分: {{userInfo.rating}}</text>
+        </view>
+      </view>
+      
+      <view class="vs-indicator">
+        <text class="vs-text">VS</text>
+      </view>
+      
+      <view class="opponent-card" wx:if="{{opponent}}">
+        <image class="player-avatar" src="{{opponent.avatar}}"></image>
+        <view class="player-details">
+          <text class="player-name">{{opponent.nickname}}</text>
+          <text class="player-level">{{opponent.level}}</text>
+          <text class="player-rating">积分: {{opponent.rating}}</text>
+        </view>
+      </view>
+      
+      <view class="opponent-placeholder" wx:else>
+        <view class="placeholder-avatar">
+          <text class="icon">🔍</text>
+        </view>
+        <view class="placeholder-text">
+          <text class="placeholder-title">寻找对手中...</text>
+          <text class="placeholder-desc">匹配同等级玩家</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="game-settings">
+      <view class="setting-item">
+        <text class="setting-label">棋盘大小</text>
+        <view class="setting-options">
+          <view class="option-item {{quickSettings.boardSize === 19 ? 'selected' : ''}}" 
+                bindtap="setBoardSize" data-size="19">19×19</view>
+          <view class="option-item {{quickSettings.boardSize === 13 ? 'selected' : ''}}" 
+                bindtap="setBoardSize" data-size="13">13×13</view>
+          <view class="option-item {{quickSettings.boardSize === 9 ? 'selected' : ''}}" 
+                bindtap="setBoardSize" data-size="9">9×9</view>
+        </view>
+      </view>
+      
+      <view class="setting-item">
+        <text class="setting-label">时间控制</text>
+        <view class="setting-options">
+          <view class="option-item {{quickSettings.timeControl === 'blitz' ? 'selected' : ''}}" 
+                bindtap="setTimeControl" data-type="blitz">闪电 (5分钟)</view>
+          <view class="option-item {{quickSettings.timeControl === 'rapid' ? 'selected' : ''}}" 
+                bindtap="setTimeControl" data-type="rapid">快棋 (15分钟)</view>
+          <view class="option-item {{quickSettings.timeControl === 'standard' ? 'selected' : ''}}" 
+                bindtap="setTimeControl" data-type="standard">标准 (30分钟)</view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="match-actions">
+      <button class="match-btn {{matching ? 'matching' : ''}}" 
+              bindtap="{{matching ? 'cancelMatch' : 'startMatch'}}"
+              disabled="{{gameStarted}}">
+        <view class="btn-content">
+          <view class="loading-spinner" wx:if="{{matching}}"></view>
+          <text class="btn-text">{{matching ? '取消匹配' : '开始匹配'}}</text>
+        </view>
+      </button>
+      
+      <button class="start-game-btn" wx:if="{{opponent && !gameStarted}}" 
+              bindtap="startGame">
+        开始对局
+      </button>
+    </view>
+  </view>
+
+  <!-- 自定义对局 -->
+  <view class="custom-game" wx:if="{{gameMode === 'custom'}}">
+    <view class="room-actions">
+      <button class="action-btn primary" bindtap="createRoom">
+        <text class="icon">➕</text>
+        <text class="btn-text">创建房间</text>
+      </button>
+      <button class="action-btn secondary" bindtap="joinRoom">
+        <text class="icon">🚪</text>
+        <text class="btn-text">加入房间</text>
+      </button>
+    </view>
+    
+    <view class="room-list" wx:if="{{rooms.length > 0}}">
+      <view class="list-header">
+        <text class="list-title">可用房间</text>
+        <button class="refresh-btn" bindtap="refreshRooms">
+          <text class="icon">🔄</text>
+        </button>
+      </view>
+      
+      <view class="room-item" wx:for="{{rooms}}" wx:key="id" 
+            bindtap="joinRoomById" data-id="{{item.id}}">
+        <view class="room-info">
+          <text class="room-name">{{item.name}}</text>
+          <text class="room-desc">{{item.description}}</text>
+          <view class="room-meta">
+            <text class="meta-item">{{item.boardSize}}×{{item.boardSize}}</text>
+            <text class="meta-item">{{item.timeControlText}}</text>
+            <text class="meta-item">{{item.playerCount}}/2</text>
+          </view>
+        </view>
+        <view class="room-status">
+          <text class="status-text {{item.status}}">{{item.statusText}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="empty-rooms" wx:else>
+      <text class="icon">📭</text>
+      <text class="empty-text">暂无可用房间</text>
+      <button class="empty-btn" bindtap="createRoom">创建第一个房间</button>
+    </view>
+  </view>
+
+  <!-- 人机对弈 -->
+  <view class="ai-game" wx:if="{{gameMode === 'ai'}}">
+    <view class="ai-selection">
+      <view class="section-title">选择AI对手</view>
+      <view class="ai-list">
+        <view class="ai-item {{selectedAI === item.id ? 'selected' : ''}}" 
+              wx:for="{{aiOpponents}}" wx:key="id"
+              bindtap="selectAI" data-id="{{item.id}}">
+          <view class="ai-avatar">
+            <image class="ai-image" src="{{item.avatar}}"></image>
+            <view class="ai-level">{{item.level}}</view>
+          </view>
+          <view class="ai-info">
+            <text class="ai-name">{{item.name}}</text>
+            <text class="ai-desc">{{item.description}}</text>
+            <view class="ai-stats">
+              <text class="stat-item">胜率: {{item.winRate}}%</text>
+              <text class="stat-item">强度: {{item.strength}}</text>
+            </view>
+          </view>
+          <view class="ai-features">
+            <text class="feature-tag" wx:for="{{item.features}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+      </div>
+    </view>
+    
+    <view class="ai-settings">
+      <view class="setting-group">
+        <text class="setting-title">对局设置</text>
+        <view class="setting-item">
+          <text class="setting-label">让子设置</text>
+          <picker range="{{handicapOptions}}" value="{{aiSettings.handicap}}" 
+                  bindchange="onHandicapChange">
+            <view class="picker-display">{{handicapOptions[aiSettings.handicap]}}</view>
+          </picker>
+        </view>
+        <view class="setting-item">
+          <text class="setting-label">贴目</text>
+          <picker range="{{komiOptions}}" value="{{aiSettings.komi}}" 
+                  bindchange="onKomiChange">
+            <view class="picker-display">{{komiOptions[aiSettings.komi]}}</view>
+          </picker>
+        </view>
+        <view class="setting-item">
+          <text class="setting-label">分析模式</text>
+          <switch checked="{{aiSettings.analysisMode}}" bindchange="onAnalysisModeChange"></switch>
+        </view>
+      </view>
+    </view>
+    
+    <view class="ai-actions">
+      <button class="start-ai-btn" bindtap="startAIGame" 
+              disabled="{{!selectedAI}}">
+        开始对弈
+      </button>
+    </view>
+  </view>
+
+  <!-- 在线用户 -->
+  <view class="online-users">
+    <view class="users-header">
+      <text class="users-title">在线用户 ({{onlineUsers.length}})</text>
+      <view class="users-filter">
+        <text class="filter-item {{userFilter === 'all' ? 'active' : ''}}" 
+              bindtap="setUserFilter" data-filter="all">全部</text>
+        <text class="filter-item {{userFilter === 'friends' ? 'active' : ''}}" 
+              bindtap="setUserFilter" data-filter="friends">好友</text>
+        <text class="filter-item {{userFilter === 'similar' ? 'active' : ''}}" 
+              bindtap="setUserFilter" data-filter="similar">同级</text>
+      </view>
+    </view>
+    
+    <scroll-view class="users-list" scroll-y="true">
+      <view class="user-item" wx:for="{{filteredUsers}}" wx:key="id" 
+            bindtap="challengeUser" data-id="{{item.id}}">
+        <view class="user-avatar">
+          <image class="avatar-image" src="{{item.avatar}}"></image>
+          <view class="status-dot {{item.status}}"></view>
+        </view>
+        <view class="user-info">
+          <text class="user-name">{{item.nickname}}</text>
+          <text class="user-level">{{item.level}}</text>
+          <text class="user-status">{{item.statusText}}</text>
+        </view>
+        <view class="user-actions">
+          <button class="challenge-btn" wx:if="{{item.status === 'online'}}" 
+                  catchtap="challengeUser" data-id="{{item.id}}">
+            挑战
+          </button>
+          <text class="busy-text" wx:else>{{item.statusText}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 创建房间弹窗 -->
+<view class="modal-overlay {{showCreateRoomModal ? 'show' : ''}}" bindtap="closeCreateRoomModal">
+  <view class="modal-content" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">创建房间</text>
+      <button class="modal-close" bindtap="closeCreateRoomModal">×</button>
+    </view>
+    
+    <view class="modal-body">
+      <view class="form-group">
+        <label class="form-label">房间名称</label>
+        <input class="form-input" placeholder="请输入房间名称" 
+               value="{{newRoom.name}}" bindinput="onRoomNameInput" />
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">房间描述</label>
+        <textarea class="form-textarea" placeholder="请输入房间描述（可选）" 
+                  value="{{newRoom.description}}" bindinput="onRoomDescInput"></textarea>
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">棋盘大小</label>
+        <view class="radio-group">
+          <label class="radio-item" wx:for="{{[19, 13, 9]}}" wx:key="*this">
+            <radio value="{{item}}" checked="{{newRoom.boardSize === item}}" 
+                   bindchange="onBoardSizeChange" />
+            <text class="radio-text">{{item}}×{{item}}</text>
+          </label>
+        </view>
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">时间控制</label>
+        <picker range="{{timeControlOptions}}" range-key="text" 
+                value="{{newRoom.timeControlIndex}}" bindchange="onTimeControlChange">
+          <view class="picker-display">
+            {{timeControlOptions[newRoom.timeControlIndex].text}}
+          </view>
+        </picker>
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">房间设置</label>
+        <view class="checkbox-group">
+          <label class="checkbox-item">
+            <checkbox checked="{{newRoom.isPrivate}}" bindchange="onPrivateChange" />
+            <text class="checkbox-text">私人房间（需要密码）</text>
+          </label>
+          <label class="checkbox-item">
+            <checkbox checked="{{newRoom.allowSpectators}}" bindchange="onSpectatorsChange" />
+            <text class="checkbox-text">允许观战</text>
+          </label>
+        </view>
+      </view>
+      
+      <view class="form-group" wx:if="{{newRoom.isPrivate}}">
+        <label class="form-label">房间密码</label>
+        <input class="form-input" type="password" placeholder="请输入房间密码" 
+               value="{{newRoom.password}}" bindinput="onPasswordInput" />
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="modal-btn secondary" bindtap="closeCreateRoomModal">取消</button>
+      <button class="modal-btn primary" bindtap="confirmCreateRoom" 
+              disabled="{{!canCreateRoom}}">创建</button>
+    </view>
+  </view>
+</view>

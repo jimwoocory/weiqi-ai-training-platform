@@ -1,0 +1,323 @@
+/* 图标修复样式 - 将图片图标替换为文本图标 */
+
+/* 通用图标样式 */
+.nav-icon, .mode-icon, .menu-icon, .action-icon, 
+.btn-icon, .stat-icon, .challenge-icon, .reward-icon,
+.lock-icon, .timer-icon, .exit-icon, .hint-icon,
+.share-icon, .arrow-icon, .level-icon, .close-icon,
+.fab-icon, .meta-icon, .empty-icon, .type-icon,
+.check-icon, .role-icon, .wechat-icon, .logo {
+  display: inline-block;
+  font-size: 20rpx;
+  line-height: 1;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* 大图标 */
+.logo, .avatar {
+  font-size: 60rpx;
+}
+
+/* 中等图标 */
+.action-icon, .mode-icon, .menu-icon {
+  font-size: 32rpx;
+}
+
+/* 小图标 */
+.arrow-icon, .check-icon, .close-icon, .exit-icon {
+  font-size: 24rpx;
+}
+
+/* 头像样式 */
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  color: #666;
+}
+
+/* 星星评级样式 */
+.star-rating text {
+  color: #ffd700;
+  font-size: 24rpx;
+}
+
+/* 按钮图标样式 */
+.btn-icon {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
+
+/* 导航图标样式 */
+.nav-icon {
+  margin-bottom: 8rpx;
+  font-size: 36rpx;
+}
+
+/* 统计图标样式 */
+.stat-icon {
+  font-size: 40rpx;
+  margin-bottom: 16rpx;
+}
+
+/* 挑战图标样式 */
+.challenge-icon {
+  margin-right: 12rpx;
+  font-size: 32rpx;
+}
+
+/* 奖励图标样式 */
+.reward-icon {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
+
+/* 锁定图标样式 */
+.lock-icon {
+  font-size: 32rpx;
+  color: #999;
+}
+
+/* 计时器图标样式 */
+.timer-icon {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+}
+
+/* 提示图标样式 */
+.hint-icon {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+}
+
+/* 分享图标样式 */
+.share-icon {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+}
+
+/* 箭头图标样式 */
+.arrow-icon {
+  color: #999;
+  font-size: 20rpx;
+}
+
+/* 等级图标样式 */
+.level-icon {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+}
+
+/* 关闭图标样式 */
+.close-icon, .exit-icon {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 浮动按钮图标样式 */
+.fab-icon {
+  font-size: 32rpx;
+  color: white;
+}
+
+/* 元数据图标样式 */
+.meta-icon {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 空状态图标样式 */
+.empty-icon {
+  font-size: 80rpx;
+  color: #ccc;
+  margin-bottom: 24rpx;
+}
+
+/* 类型图标样式 */
+.type-icon {
+  margin-right: 12rpx;
+  font-size: 32rpx;
+}
+
+/* 选中图标样式 */
+.check-icon {
+  color: #07c160;
+  font-size: 24rpx;
+}
+
+/* 角色图标样式 */
+.role-icon {
+  margin-bottom: 12rpx;
+  font-size: 48rpx;
+}
+
+/* 微信图标样式 */
+.wechat-icon {
+  margin-right: 12rpx;
+  font-size: 28rpx;
+}
+
+/* Logo样式 */
+.logo {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 调试功能样式 */
+.debug-section {
+  background: #f8f9fa;
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  margin: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,123,255,0.1);
+}
+
+.debug-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.debug-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #007bff;
+}
+
+.debug-close {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 48rpx;
+  height: 48rpx;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.debug-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.debug-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background: white;
+  border-radius: 8rpx;
+  border: 1px solid #e9ecef;
+}
+
+.debug-label {
+  font-size: 28rpx;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.debug-value {
+  font-size: 28rpx;
+  color: #007bff;
+  font-weight: bold;
+}
+
+.debug-actions {
+  margin-top: 20rpx;
+}
+
+.debug-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+  width: 100%;
+}
+
+.debug-toggle {
+  position: fixed;
+  bottom: 40rpx;
+  right: 40rpx;
+  background: #007bff;
+  color: white;
+  border-radius: 50%;
+  width: 120rpx;
+  height: 120rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(0,123,255,0.3);
+  z-index: 1000;
+}
+
+.debug-toggle .debug-icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.debug-toggle .debug-text {
+  font-size: 20rpx;
+  margin-top: 4rpx;
+}
+
+/* 调试信息样式 */
+.debug-info {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+  font-size: 24rpx;
+  color: #856404;
+}
+
+.debug-info text {
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 24rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.reload-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+}

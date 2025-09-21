@@ -1,0 +1,86 @@
+<!-- pages/login/index.wxml -->
+<view class="login-container">
+  <!-- 顶部Logo区域 -->
+  <view class="logo-section">
+    <text class="logo">🏁</text>
+    <text class="app-name">棋迹成长中心</text>
+    <text class="app-desc">专业的围棋AI评测平台</text>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="login-form">
+    <!-- 角色选择 -->
+    <view class="role-selector">
+      <text class="section-title">选择您的身份</text>
+      <view class="role-options">
+        <view 
+          class="role-option {{selectedRole === 'student' ? 'active' : ''}}"
+          bindtap="selectRole"
+          data-role="student"
+        >
+          <text class="role-icon">🎓</text>
+          <text class="role-text">学生</text>
+        </view>
+        <view 
+          class="role-option {{selectedRole === 'parent' ? 'active' : ''}}"
+          bindtap="selectRole"
+          data-role="parent"
+        >
+          <text class="role-icon">👨‍👩‍👧‍👦</text>
+          <text class="role-text">家长</text>
+        </view>
+        <view 
+          class="role-option {{selectedRole === 'teacher' ? 'active' : ''}}"
+          bindtap="selectRole"
+          data-role="teacher"
+        >
+          <text class="role-icon">👨‍🏫</text>
+          <text class="role-text">老师</text>
+        </view>
+        <view 
+          class="role-option {{selectedRole === 'admin' ? 'active' : ''}}"
+          bindtap="selectRole"
+          data-role="admin"
+        >
+          <text class="role-icon">👨‍💼</text>
+          <text class="role-text">管理员</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 微信登录按钮 -->
+    <button 
+      class="login-btn"
+      open-type="getUserInfo"
+      bindgetuserinfo="handleWechatLogin"
+      disabled="{{!selectedRole}}"
+    >
+      <text class="wechat-icon">💬</text>
+      微信快速登录
+    </button>
+
+    <!-- 游客体验 -->
+    <view class="guest-login">
+      <text class="guest-text">还没有账号？</text>
+      <text class="guest-link" bindtap="guestLogin">游客体验</text>
+    </view>
+  </view>
+
+  <!-- 底部信息 -->
+  <view class="footer-info">
+    <text class="version">版本 v{{version}}</text>
+    <view class="links">
+      <text class="link" bindtap="showPrivacy">隐私政策</text>
+      <text class="separator">|</text>
+      <text class="link" bindtap="showTerms">服务条款</text>
+    </view>
+  </view>
+
+  <!-- 加载遮罩 -->
+  <view class="loading-mask" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <image class="loading-icon" src="/images/loading.gif"></image>
+      <text class="loading-text">登录中...</text>
+    </view>
+  </view>
+</view>

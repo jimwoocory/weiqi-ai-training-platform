@@ -1,0 +1,219 @@
+<!-- pages/homework/index.wxml -->
+<view class="homework-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-title">作业管理</view>
+    <view class="nav-actions" wx:if="{{userRole === 'teacher' || userRole === 'admin'}}">
+      <button class="nav-btn" bindtap="createHomework">
+        <text class="nav-icon">➕</text>
+        <text>布置作业</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 筛选器 -->
+  <view class="filter-bar">
+    <scroll-view class="filter-scroll" scroll-x="true">
+      <view class="filter-item {{currentFilter === 'all' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="all">
+        <text class="filter-text">全部</text>
+        <view class="filter-badge" wx:if="{{stats.all > 0}}">{{stats.all}}</view>
+      </view>
+      <view class="filter-item {{currentFilter === 'assigned' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="assigned">
+        <text class="filter-text">已布置</text>
+        <view class="filter-badge" wx:if="{{stats.assigned > 0}}">{{stats.assigned}}</view>
+      </view>
+      <view class="filter-item {{currentFilter === 'submitted' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="submitted">
+        <text class="filter-text">已提交</text>
+        <view class="filter-badge" wx:if="{{stats.submitted > 0}}">{{stats.submitted}}</view>
+      </view>
+      <view class="filter-item {{currentFilter === 'reviewed' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="reviewed">
+        <text class="filter-text">已批改</text>
+        <view class="filter-badge" wx:if="{{stats.reviewed > 0}}">{{stats.reviewed}}</view>
+      </view>
+      <view class="filter-item {{currentFilter === 'overdue' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="overdue">
+        <text class="filter-text">已逾期</text>
+        <view class="filter-badge warning" wx:if="{{stats.overdue > 0}}">{{stats.overdue}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 作业列表 -->
+  <scroll-view class="homework-list" scroll-y="true" bindscrolltolower="loadMore">
+    <view class="homework-item" wx:for="{{homeworkList}}" wx:key="id" 
+          bindtap="viewHomework" data-id="{{item.id}}">
+      <view class="homework-header">
+        <view class="homework-title">{{item.title}}</view>
+        <view class="homework-status {{item.status}}">{{item.statusText}}</view>
+      </view>
+      
+      <view class="homework-content">
+        <view class="homework-desc">{{item.description}}</view>
+        <view class="homework-meta">
+          <view class="meta-item">
+            <text class="meta-icon">📅</text>
+            <text class="meta-text">截止：{{item.dueDate}}</text>
+          </view>
+          <view class="meta-item" wx:if="{{item.teacherName}}">
+            <text class="meta-icon">👨‍🏫</text>
+            <text class="meta-text">{{item.teacherName}}</text>
+          </view>
+          <view class="meta-item" wx:if="{{item.className}}">
+            <text class="meta-icon">🏫</text>
+            <text class="meta-text">{{item.className}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="homework-actions">
+        <!-- 学生视图 -->
+        <block wx:if="{{userRole === 'student'}}">
+          <button class="action-btn primary" wx:if="{{item.status === 'assigned'}}" 
+                  bindtap="submitHomework" data-id="{{item.id}}" catchtap="true">
+            提交作业
+          </button>
+          <button class="action-btn secondary" wx:if="{{item.status === 'submitted'}}" 
+                  bindtap="editSubmission" data-id="{{item.id}}" catchtap="true">
+            修改提交
+          </button>
+          <button class="action-btn info" wx:if="{{item.status === 'reviewed'}}" 
+                  bindtap="viewFeedback" data-id="{{item.id}}" catchtap="true">
+            查看批改
+          </button>
+        </block>
+        
+        <!-- 老师视图 -->
+        <block wx:if="{{userRole === 'teacher' || userRole === 'admin'}}">
+          <button class="action-btn secondary" bindtap="editHomework" 
+                  data-id="{{item.id}}" catchtap="true">
+            编辑
+          </button>
+          <button class="action-btn primary" wx:if="{{item.submissionCount > 0}}" 
+                  bindtap="reviewSubmissions" data-id="{{item.id}}" catchtap="true">
+            批改 ({{item.submissionCount}})
+          </button>
+          <button class="action-btn warning" bindtap="deleteHomework" 
+                  data-id="{{item.id}}" catchtap="true">
+            删除
+          </button>
+        </block>
+        
+        <!-- 家长视图 -->
+        <block wx:if="{{userRole === 'parent'}}">
+          <button class="action-btn info" bindtap="viewProgress" 
+                  data-id="{{item.id}}" catchtap="true">
+            查看进度
+          </button>
+        </block>
+      </view>
+      
+      <!-- 进度条 -->
+      <view class="homework-progress" wx:if="{{userRole === 'teacher' && item.totalStudents > 0}}">
+        <view class="progress-info">
+          <text class="progress-text">完成进度：{{item.completedStudents}}/{{item.totalStudents}}</text>
+          <text class="progress-percent">{{item.completionRate}}%</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{item.completionRate}}%"></view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMore}}">
+      <view class="loading-spinner" wx:if="{{loading}}"></view>
+      <text class="load-text">{{loading ? '加载中...' : '上拉加载更多'}}</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && homeworkList.length === 0}}">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">暂无作业</text>
+      <button class="empty-btn" wx:if="{{userRole === 'teacher'}}" bindtap="createHomework">
+        布置第一个作业
+      </button>
+    </view>
+  </scroll-view>
+
+  <!-- 浮动操作按钮 -->
+  <view class="fab" wx:if="{{userRole === 'teacher' || userRole === 'admin'}}" bindtap="createHomework">
+    <text class="fab-icon">➕</text>
+  </view>
+</view>
+
+<!-- 创建作业弹窗 -->
+<view class="modal-overlay {{showCreateModal ? 'show' : ''}}" bindtap="closeCreateModal">
+  <view class="modal-content" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">布置作业</text>
+      <button class="modal-close" bindtap="closeCreateModal">×</button>
+    </view>
+    
+    <view class="modal-body">
+      <view class="form-group">
+        <label class="form-label">作业标题</label>
+        <input class="form-input" placeholder="请输入作业标题" 
+               value="{{newHomework.title}}" bindinput="onTitleInput" />
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">作业描述</label>
+        <textarea class="form-textarea" placeholder="请输入作业描述和要求" 
+                  value="{{newHomework.description}}" bindinput="onDescInput"></textarea>
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">截止时间</label>
+        <picker mode="multiSelector" range="{{dateTimeRange}}" 
+                value="{{dateTimeIndex}}" bindchange="onDateTimeChange">
+          <view class="picker-display">
+            {{newHomework.dueDate || '请选择截止时间'}}
+          </view>
+        </picker>
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">分配班级</label>
+        <view class="class-selector">
+          <view class="class-item {{item.selected ? 'selected' : ''}}" 
+                wx:for="{{classList}}" wx:key="id"
+                bindtap="toggleClass" data-id="{{item.id}}">
+            <text class="class-name">{{item.name}}</text>
+            <view class="class-check" wx:if="{{item.selected}}">✓</view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="form-group">
+        <label class="form-label">作业类型</label>
+        <view class="type-selector">
+          <view class="type-item {{newHomework.type === 'practice' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="practice">
+            <text class="type-icon">📚</text>
+            <text class="type-text">练习题</text>
+          </view>
+          <view class="type-item {{newHomework.type === 'analysis' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="analysis">
+            <text class="type-icon">🔍</text>
+            <text class="type-text">棋谱分析</text>
+          </view>
+          <view class="type-item {{newHomework.type === 'game' ? 'selected' : ''}}" 
+                bindtap="selectType" data-type="game">
+            <text class="type-icon">🎮</text>
+            <text class="type-text">对局作业</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="modal-btn secondary" bindtap="closeCreateModal">取消</button>
+      <button class="modal-btn primary" bindtap="confirmCreate" 
+              disabled="{{!canCreate}}">确定</button>
+    </view>
+  </view>
+</view>

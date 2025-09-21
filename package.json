@@ -1,0 +1,50 @@
+{
+  "name": "weiqi-ai-evaluator",
+  "version": "1.0.0",
+  "description": "棋迹成长中心 - 专业的围棋AI评测平台",
+  "main": "app.js",
+  "scripts": {
+    "dev": "echo '请使用微信开发者工具打开项目进行开发'",
+    "build": "echo '请使用微信开发者工具进行构建'",
+    "lint": "eslint . --ext .js,.ts --fix",
+    "lint:check": "eslint . --ext .js,.ts",
+    "type-check": "tsc --noEmit",
+    "format": "prettier --write \"**/*.{js,ts,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,ts,json,md}\"",
+    "test": "echo 'No tests specified'",
+    "clean": "rm -rf miniprogram_npm && rm -rf node_modules/.cache"
+  },
+  "keywords": [
+    "weiqi",
+    "go",
+    "ai",
+    "evaluation",
+    "miniprogram",
+    "chess"
+  ],
+  "author": "棋迹成长中心开发团队",
+  "license": "MIT",
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.45.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "@vant/weapp": "^1.11.0",
+    "mobx-miniprogram": "^4.13.2",
+    "mobx-miniprogram-bindings": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/weiqi-ai-evaluator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/weiqi-ai-evaluator/issues"
+  },
+  "homepage": "https://github.com/your-org/weiqi-ai-evaluator#readme"
+}

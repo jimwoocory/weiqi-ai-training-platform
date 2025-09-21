@@ -1,0 +1,517 @@
+/* pages/teaching-management/index.wxss */
+.teaching-container {
+  background: #f5f5f5;
+  min-height: 100vh;
+  padding-bottom: 20rpx;
+}
+
+/* 顶部导航 */
+.nav-header {
+  background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%);
+  padding: 60rpx 30rpx 20rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.nav-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+  padding: 12rpx;
+}
+
+.action-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* 统计概览 */
+.stats-overview {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  margin-top: -20rpx;
+}
+
+.stat-card {
+  flex: 1;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx 20rpx;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.stat-card:active {
+  transform: scale(0.95);
+}
+
+.stat-number {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #2E8B57;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+}
+
+.stat-icon {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.3;
+}
+
+/* 功能菜单 */
+.function-menu {
+  padding: 0 30rpx;
+}
+
+.menu-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.menu-item:active {
+  background: #e9ecef;
+  transform: scale(0.95);
+}
+
+.menu-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 16rpx;
+}
+
+.menu-text {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.menu-badge {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  background: #ff4d4f;
+  color: #fff;
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 20rpx;
+  min-width: 32rpx;
+  text-align: center;
+  line-height: 1;
+}
+
+/* 今日课程 */
+.today-classes {
+  background: #fff;
+  margin: 0 30rpx 20rpx;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.more-link {
+  font-size: 24rpx;
+  color: #2E8B57;
+}
+
+.class-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.class-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+}
+
+.class-item:active {
+  background: #e9ecef;
+}
+
+.class-time {
+  width: 120rpx;
+  text-align: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.time-text {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2E8B57;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.duration-text {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.class-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.class-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.class-desc {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.class-students {
+  display: flex;
+  align-items: center;
+}
+
+.student-avatar {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  border: 2rpx solid #fff;
+}
+
+.student-count {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 8rpx;
+}
+
+.class-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.status-badge {
+  font-size: 20rpx;
+  padding: 6rpx 12rpx;
+  border-radius: 20rpx;
+  color: #fff;
+}
+
+.status-completed {
+  background: #52c41a;
+}
+
+.status-ongoing {
+  background: #faad14;
+}
+
+.status-upcoming {
+  background: #1890ff;
+}
+
+.class-actions {
+  display: flex;
+  gap: 8rpx;
+}
+
+.class-actions .action-btn {
+  width: 60rpx;
+  height: 60rpx;
+  background: #2E8B57;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.class-actions .action-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+/* 待处理事项 */
+.pending-tasks {
+  background: #fff;
+  margin: 0 30rpx 20rpx;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.task-count {
+  font-size: 24rpx;
+  color: #2E8B57;
+  background: #f0f8f0;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+}
+
+.task-item:active {
+  background: #e9ecef;
+}
+
+.task-icon-wrapper {
+  position: relative;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.task-icon {
+  width: 60rpx;
+  height: 60rpx;
+}
+
+.task-priority {
+  position: absolute;
+  top: -4rpx;
+  right: -4rpx;
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  border: 2rpx solid #fff;
+}
+
+.priority-high {
+  background: #ff4d4f;
+}
+
+.priority-medium {
+  background: #faad14;
+}
+
+.priority-low {
+  background: #52c41a;
+}
+
+.task-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.task-desc {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.task-action {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.task-action .action-btn {
+  width: 60rpx;
+  height: 60rpx;
+  background: #f0f0f0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.task-action .action-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+/* 快速操作 */
+.quick-actions {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.action-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.action-item:active {
+  transform: scale(0.95);
+  background: #f8f9fa;
+}
+
+.quick-actions .action-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 16rpx;
+}
+
+.action-text {
+  font-size: 24rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 日历弹窗 */
+.calendar-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 20rpx 20rpx 0 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  padding: 12rpx;
+}
+
+.close-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.calendar-content {
+  flex: 1;
+  padding: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-placeholder {
+  font-size: 28rpx;
+  color: #999;
+}

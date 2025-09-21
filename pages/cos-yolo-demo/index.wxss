@@ -1,0 +1,455 @@
+/* COS + YOLO 集成演示页面样式 */
+.container {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 页面标题 */
+.header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 视图切换标签 */
+.view-tabs {
+  display: flex;
+  background: white;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 25rpx 20rpx;
+  font-size: 28rpx;
+  color: #666;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+.tab-item.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: bold;
+}
+
+/* 卡片样式 */
+.card {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.share-btn, .clear-btn {
+  background: #007aff;
+  color: white;
+  border: none;
+}
+
+/* 图片选择按钮 */
+.image-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 25rpx;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: white;
+}
+
+.camera-btn {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+}
+
+.album-btn {
+  background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+}
+
+.action-btn:disabled {
+  background: #ccc !important;
+  color: #999 !important;
+}
+
+/* 处理进度 */
+.progress-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 0;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.step-icon {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  margin-bottom: 15rpx;
+  transition: all 0.3s ease;
+}
+
+.progress-step.active .step-icon {
+  background: #007aff;
+  color: white;
+  animation: pulse 1.5s infinite;
+}
+
+.progress-step.completed .step-icon {
+  background: #52c41a;
+  color: white;
+}
+
+.step-text {
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+}
+
+.progress-step.active .step-text {
+  color: #007aff;
+  font-weight: bold;
+}
+
+.progress-step.completed .step-text {
+  color: #52c41a;
+}
+
+.progress-line {
+  flex: 1;
+  height: 4rpx;
+  background: #f0f0f0;
+  margin: 0 20rpx;
+  transition: background 0.3s ease;
+}
+
+.progress-line.completed {
+  background: #52c41a;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* 错误卡片 */
+.error-card {
+  background: #fff2f0;
+  border: 2rpx solid #ffccc7;
+}
+
+.error-content {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.error-icon {
+  font-size: 32rpx;
+  margin-right: 15rpx;
+}
+
+.error-text {
+  flex: 1;
+  color: #f5222d;
+  font-size: 28rpx;
+}
+
+.retry-btn {
+  background: #f5222d;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 15rpx 30rpx;
+}
+
+/* 图片画廊 */
+.image-gallery {
+  display: flex;
+  gap: 20rpx;
+  overflow-x: auto;
+  padding-bottom: 20rpx;
+}
+
+.gallery-item {
+  flex-shrink: 0;
+  text-align: center;
+  width: 200rpx;
+}
+
+.result-image {
+  width: 100%;
+  height: 200rpx;
+  border-radius: 12rpx;
+  border: 2rpx solid #e0e0e0;
+  margin-bottom: 15rpx;
+}
+
+.image-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.copy-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  font-size: 20rpx;
+}
+
+/* 检测信息 */
+.detection-info {
+  margin-bottom: 30rpx;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.value.success {
+  color: #52c41a;
+}
+
+.value.error {
+  color: #f5222d;
+}
+
+/* 检测对象列表 */
+.section-title {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  font-weight: bold;
+}
+
+.detections-list {
+  margin-top: 30rpx;
+}
+
+.detection-item {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  margin-bottom: 15rpx;
+}
+
+.detection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.class-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.confidence {
+  font-size: 24rpx;
+  color: #52c41a;
+  background: rgba(82, 196, 26, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.bbox-text {
+  font-size: 24rpx;
+  color: #666;
+  font-family: monospace;
+}
+
+/* 历史记录 */
+.history-list {
+  max-height: 600rpx;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  transition: background-color 0.2s;
+}
+
+.history-item:active {
+  background-color: #f8f9fa;
+}
+
+.history-thumbnail {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 8rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.history-info {
+  flex: 1;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.timestamp {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.delete-btn {
+  background: #f5222d;
+  color: white;
+  border: none;
+  font-size: 20rpx;
+}
+
+.history-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+}
+
+.detail-item {
+  font-size: 24rpx;
+  color: #666;
+  background: #f0f0f0;
+  padding: 4rpx 8rpx;
+  border-radius: 4rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 80rpx 20rpx;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 15rpx;
+}
+
+.empty-hint {
+  display: block;
+  font-size: 24rpx;
+  color: #ccc;
+}
+
+/* 统计信息 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 30rpx 20rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12rpx;
+  color: white;
+}
+
+.stat-value {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.storage-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.storage-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.storage-value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}

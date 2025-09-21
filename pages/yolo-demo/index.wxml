@@ -1,0 +1,135 @@
+<!--pages/yolo-demo/index.wxml-->
+<view class="yolo-demo-page">
+  <!-- 演示选择界面 -->
+  <view class="demo-selection" wx:if="{{showDemo}}">
+    <view class="page-header">
+      <text class="page-title">Light-YOLOv8 围棋识别</text>
+      <text class="page-subtitle">基于深度学习的智能围棋识别系统</text>
+    </view>
+    
+    <!-- 功能介绍 -->
+    <view class="feature-intro">
+      <view class="feature-item">
+        <view class="feature-icon">🎯</view>
+        <view class="feature-text">
+          <text class="feature-title">精准识别</text>
+          <text class="feature-desc">准确识别黑白棋子位置</text>
+        </view>
+      </view>
+      
+      <view class="feature-item">
+        <view class="feature-icon">⚡</view>
+        <view class="feature-text">
+          <text class="feature-title">快速处理</text>
+          <text class="feature-desc">毫秒级识别响应</text>
+        </view>
+      </view>
+      
+      <view class="feature-item">
+        <view class="feature-icon">🧠</view>
+        <view class="feature-text">
+          <text class="feature-title">AI驱动</text>
+          <text class="feature-desc">Light-YOLOv8神经网络</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="action-btn primary" bindtap="takePhoto">
+        📷 拍照识别
+      </button>
+      
+      <button class="action-btn secondary" bindtap="selectFromAlbum">
+        🖼️ 选择图片
+      </button>
+    </view>
+    
+    <!-- 演示图片 -->
+    <view class="demo-images">
+      <text class="section-title">或选择演示图片</text>
+      
+      <view class="demo-grid">
+        <view 
+          class="demo-item" 
+          wx:for="{{demoImages}}" 
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="selectDemoImage"
+        >
+          <image class="demo-image" src="{{item.path}}" mode="aspectFill" />
+          <view class="demo-info">
+            <text class="demo-name">{{item.name}}</text>
+            <text class="demo-desc">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- YOLO检测界面 -->
+  <view class="detection-interface" wx:else>
+    <!-- 顶部控制栏 -->
+    <view class="top-controls">
+      <button class="control-btn" bindtap="backToDemo">
+        ← 返回
+      </button>
+      
+      <text class="interface-title">AI识别分析</text>
+      
+      <button class="control-btn" bindtap="selectNewImage">
+        重选
+      </button>
+    </view>
+    
+    <!-- YOLO检测器组件 -->
+    <yolo-detector
+      image-path="{{selectedImage}}"
+      auto-detect="{{true}}"
+      detect-config="{{detectConfig}}"
+      bind:detectcomplete="onDetectComplete"
+      bind:detecterror="onDetectError"
+      bind:export="onExportResults"
+    />
+    
+    <!-- 结果分析 -->
+    <view class="result-analysis" wx:if="{{detectionResult}}">
+      <view class="analysis-header">
+        <text class="analysis-title">🎯 识别结果分析</text>
+      </view>
+      
+      <view class="analysis-content">
+        <view class="analysis-item">
+          <text class="analysis-label">识别质量：</text>
+          <text class="analysis-value {{detectionResult.quality.isValid ? 'good' : 'warning'}}">
+            {{detectionResult.quality.isValid ? '优秀' : '一般'}}
+          </text>
+        </view>
+        
+        <view class="analysis-item">
+          <text class="analysis-label">平均置信度：</text>
+          <text class="analysis-value">{{detectionResult.quality.confidenceText}}</text>
+        </view>
+        
+        <view class="analysis-item">
+          <text class="analysis-label">棋盘尺寸：</text>
+          <text class="analysis-value">{{detectionResult.calibration.boardSize}}路</text>
+        </view>
+      </view>
+      
+      <!-- 建议 -->
+      <view class="recommendations" wx:if="{{detectionResult.quality.issues.length > 0}}">
+        <text class="rec-title">💡 优化建议</text>
+        <view class="rec-list">
+          <text 
+            class="rec-item" 
+            wx:for="{{detectionResult.quality.issues}}" 
+            wx:key="index"
+          >
+            • {{item}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
